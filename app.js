@@ -38,6 +38,8 @@ const products = [
 const places = [
   { id: "home-shop", name: "Пятёрочка", meta: "180 м от дома", sub: "товары с кэшбэком 5%", zone: "grocery", store: "pyaterochka" },
   { id: "route-vv", name: "ВкусВилл", meta: "900 м по пути", sub: "7% на продукты", zone: "grocery", store: "vkusvill" },
+  { id: "surf", name: "Surf Coffee", meta: "420 м по пути", sub: "7% в зале до 23:00", zone: "food", store: null },
+  { id: "dodo", name: "Додо Пицца", meta: "510 м по пути", sub: "7% в зале", zone: "food", store: null },
   { id: "route-karo", name: "Каро Фильм", meta: "1,1 км по пути", sub: "Сеанс сегодня 20:10 · 5%", zone: "fun", store: null },
   { id: "home-pharm", name: "Аптека 36,6", meta: "260 м от дома", sub: "3% на чек", zone: "health", store: null },
 ];
@@ -185,6 +187,130 @@ function page(inner) {
   return `<main class="page main has-appbar is-front"><div class="main-inner">${inner}</div></main>`;
 }
 
+const plots = {
+  grocery: {
+    ground: "#d9f0dc",
+    pin: [22, 26],
+    trees: [[8, 50], [36, 52]],
+    buildings: [
+      { x: 2, y: 4, w: 30, d: 18, h: 20, roof: "#6fbf86", wall: "#fbfaf7", side: "#e4ddd2" },
+      { x: 36, y: 2, w: 15, d: 15, h: 38, roof: "#8ecf9a", wall: "#f7f5f1", side: "#e4ddd2" },
+      { x: 36, y: 20, w: 15, d: 13, h: 24, roof: "#7dc48e", wall: "#fbfaf7", side: "#e7e0d6" },
+      { x: 4, y: 28, w: 16, d: 14, h: 30, roof: "#9ad4a4", wall: "#fbfaf7", side: "#e6dfd4" },
+      { x: 24, y: 30, w: 11, d: 11, h: 15, roof: "#b7e0b0", wall: "#fbfaf7", side: "#ebe4da" },
+    ],
+  },
+  food: {
+    ground: "#ffe6cf",
+    buildings: [
+      { x: 0, y: 2, w: 11, d: 11, h: 16, roof: "#f0a36a", wall: "#fffaf6", side: "#f0d2b8" },
+      { x: 13, y: 0, w: 11, d: 11, h: 28, roof: "#e07a4c", wall: "#fffaf6", side: "#f0c8aa" },
+      { x: 26, y: 3, w: 13, d: 11, h: 14, roof: "#f2c14e", wall: "#fffaf6", side: "#f3d7b4" },
+      { x: 41, y: 1, w: 10, d: 11, h: 22, roof: "#ef8b5a", wall: "#fffaf6", side: "#f0cbb0" },
+    ],
+  },
+  health: {
+    ground: "#e4eef3",
+    buildings: [
+      { x: 2, y: 2, w: 22, d: 13, h: 18, roof: "#9eb8c9", wall: "#f8fbfc", side: "#d5e1ea", mark: "plus" },
+      { x: 28, y: 4, w: 13, d: 13, h: 26, roof: "#b7c9d6", wall: "#f8fbfc", side: "#dce6ee" },
+    ],
+  },
+  fun: {
+    ground: "#fde4ee",
+    buildings: [
+      { x: 0, y: 6, w: 34, d: 13, h: 13, roof: "#e7a0bf", wall: "#fff", side: "#f3d0e0" },
+      { x: 36, y: 2, w: 9, d: 9, h: 30, roof: "#ffdd2d", wall: "#fff", side: "#f6d7e6" },
+    ],
+  },
+};
+
+function citySvg(id) {
+  const plot = plots[id];
+  const c30 = Math.cos(Math.PI / 6);
+  const s30 = Math.sin(Math.PI / 6);
+  const P = (x, y, z) => [(x - y) * c30, (x + y) * s30 - z];
+  const poly = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const box = (b) => {
+    const { x, y, w, d, h, roof, wall, side } = b;
+    const top = [P(x, y, h), P(x + w, y, h), P(x + w, y + d, h), P(x, y + d, h)];
+    const south = [P(x, y + d, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x, y + d, h)];
+    const east = [P(x + w, y, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x + w, y, h)];
+    let mark = "";
+    if (b.mark === "plus") {
+      const [cx, cy] = P(x + w / 2, y + d / 2, h + 0.4);
+      mark = `<path d="M${cx - 3.2} ${cy} h6.4 M${cx} ${cy - 3.2} v6.4" stroke="#3aa0a0" stroke-width="1.7" stroke-linecap="round"/>`;
+    }
+    return `<polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(east)}" fill="${side}"/><polygon points="${poly(top)}" fill="${roof}"/>${mark}`;
+  };
+  const bits = [];
+  const pts = [];
+  const keep = (chunk) => {
+    bits.push(chunk);
+    for (const m of chunk.matchAll(/(-?\d+\.\d+),(-?\d+\.\d+)/g)) pts.push([Number(m[1]), Number(m[2])]);
+    const cx = chunk.match(/cx="(-?\d+\.\d+)"/);
+    const cy = chunk.match(/cy="(-?\d+\.\d+)"/);
+    if (cx && cy) pts.push([Number(cx[1]), Number(cy[1])]);
+  };
+  [...plot.buildings].sort((a, b) => (a.x + a.y) - (b.x + b.y)).forEach((b) => {
+    const [sx, sy] = P(b.x + b.w / 2, b.y + b.d / 2, 0);
+    keep(`<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 2).toFixed(1)}" rx="${(b.w * 0.55).toFixed(1)}" ry="3.2" fill="rgba(0,16,36,.08)"/>`);
+    keep(box(b));
+  });
+  (plot.trees || []).forEach(([x, y]) => {
+    const [cx, cy] = P(x, y, 0);
+    keep(`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="6" ry="2.6" fill="rgba(0,16,36,.06)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 7).toFixed(1)}" r="5.5" fill="#8ecf7a"/><circle cx="${(cx - 2.4).toFixed(1)}" cy="${(cy - 10).toFixed(1)}" r="3.4" fill="#c5ebba"/>`);
+  });
+  if (plot.pin) {
+    const [cx, cy] = P(plot.pin[0], plot.pin[1], 0);
+    keep(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.5" fill="rgba(255,221,45,.45)"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="#ffdd2d" stroke="#fff" stroke-width="1.2"/>`);
+  }
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const minX = Math.min(...xs) - 10;
+  const minY = Math.min(...ys) - 12;
+  const w = Math.max(...xs) - minX + 16;
+  const h = Math.max(...ys) - minY + 16;
+  return `<svg viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${bits.join("")}</svg>`;
+}
+
+function cityMap(active) {
+  const filtering = active && active !== "all";
+  return `<div class="ov-city${filtering ? " is-filtered" : ""}">${zones.map((z) => {
+    const on = filtering && z.id === active;
+    const dim = filtering && z.id !== active;
+    const action = filtering
+      ? `data-act="filter" data-zone="${z.id}"`
+      : `data-go="/zone/${z.id}"`;
+    return `<button type="button" class="ov-plot ${z.cls}${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" ${action} aria-pressed="${on}">
+      ${citySvg(z.id)}
+      <span class="ov-plot-label"><b>${z.title}</b><small>${z.dist}</small></span>
+    </button>`;
+  }).join("")}</div>`;
+}
+
+function pointsWord(n) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return "точка";
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "точки";
+  return "точек";
+}
+
+function zonePoints(id) {
+  const ids = id === "all" ? zones.map((z) => z.id) : [id];
+  const rows = [];
+  ids.forEach((zid) => {
+    stores.filter((s) => s.zone === zid).forEach((s) => {
+      rows.push({ go: `/store/${s.id}`, logoId: s.id, title: s.name, sub: `${s.dist} ${s.from} · ${s.addr}` });
+    });
+    places.filter((p) => p.zone === zid && !rows.some((r) => r.title === p.name)).forEach((p) => {
+      rows.push({ go: `/place/${p.id}`, logoId: p.store, title: p.name, sub: `${p.meta} · ${p.sub}` });
+    });
+  });
+  return rows;
+}
+
 function offlineFeed() {
   const fav = favStores();
   const primary = fav[0];
@@ -198,10 +324,7 @@ function offlineFeed() {
           <p class="card-subtitle">Ближайшая точка по времени и гео</p>
         </div>
       </div>
-      <div class="ov-map">
-        <span class="ov-here" aria-hidden="true"></span>
-        ${zones.map((z) => `<button type="button" class="ov-zone ${z.cls} tap" data-go="/zone/${z.id}"><b>${z.title}</b><small>${z.dist} · ${z.place}</small></button>`).join("")}
-      </div>
+      ${cityMap("all")}
     </div>
     <section class="card">
       <div class="card-header">
@@ -306,14 +429,20 @@ function chips(list, key) {
 function subView(parts) {
   const [a, b] = parts;
   if (a === "zone") {
-    const z = byId(zones, b);
-    if (!z) return missing();
-    const near = places.filter((p) => p.zone === z.id);
-    showSub(z.title, `
-      <div class="ov-hero"></div>
-      <div class="ov-block"><h2 class="card-title">${z.place}</h2><p class="card-subtitle" style="margin-top:8px">${z.geo}. ${z.note}.</p></div>
-      ${z.store ? `<div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="/store/${z.store}">Открыть товары</button></div>` : ""}
-      ${near.map((p) => `<button type="button" class="cell tap" data-go="/place/${p.id}">${p.store ? logo(p.store) : ""}<span class="cell-text"><span class="cell-title">${p.name}</span><span class="cell-sub">${p.meta}</span></span>${chev()}</button>`).join("")}
+    const active = b === "all" || zones.some((z) => z.id === b) ? b : null;
+    if (!active) return missing();
+    const z = byId(zones, active);
+    const rows = zonePoints(active);
+    const filters = [{ id: "all", title: "Все" }, ...zones];
+    showSub("Карта", `
+      <div class="ov-chips">${filters.map((item) => `<button type="button" class="tap chip chip-m${item.id === active ? " is-active" : ""}" data-act="filter" data-zone="${item.id}"><span class="chip-text">${item.title}</span></button>`).join("")}</div>
+      <div class="ov-block">${cityMap(active)}</div>
+      <div class="ov-block">
+        <h2 class="card-title">${z ? z.title : "Все зоны"}</h2>
+        <p class="card-subtitle" style="margin-top:8px">${rows.length} ${pointsWord(rows.length)}${z ? ` · ${z.geo}. ${z.note}.` : " · без фильтра по теме."}</p>
+      </div>
+      ${rows.map((r) => `<button type="button" class="cell tap" data-go="${r.go}">${r.logoId ? logo(r.logoId) : `<span class="ov-iconbtn">${ico("location", 18)}</span>`}<span class="cell-text"><span class="cell-title">${r.title}</span><span class="cell-sub">${r.sub}</span></span>${chev()}</button>`).join("")}
+      ${z && z.store ? `<div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="/store/${z.store}">Открыть товары</button></div>` : ""}
     `);
     return;
   }
@@ -521,6 +650,12 @@ function onClick(e) {
       return;
     }
     if (act === "add-cards") { toast("Категория «Продукты» на картах до конца дня"); return; }
+    if (act === "filter") {
+      const next = `#/zone/${actEl.dataset.zone}`;
+      if (location.hash !== next) history.replaceState(null, "", next);
+      paint({ keep: true });
+      return;
+    }
     if (act === "draft") {
       state.draft[actEl.dataset.key] = actEl.dataset.val;
       persist();

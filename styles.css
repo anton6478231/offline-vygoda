@@ -120,27 +120,98 @@
   margin: 0 16px;
 }
 
-.ov-map {
-  position: relative;
-  height: 232px;
+.ov-city {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+  height: 308px;
+  padding: 8px;
   border-radius: 24px;
-  overflow: hidden;
-  background: #d7efc4 url("https://shvedart.ru/kb-new-people/assets/img/district/district-map.png") right center / auto 100% no-repeat;
+  background: #e7e4df;
   box-shadow: var(--shadow-card);
 }
 
-.ov-zone {
-  position: absolute;
-  min-width: 112px;
-  max-width: 148px;
-  padding: 8px 10px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+.ov-block .ov-city {
+  height: 360px;
+}
+
+.ov-plot {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  color: #333;
   text-align: left;
 }
 
-.ov-zone b,
+.ov-plot.is-grocery {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  border-radius: 22px;
+  background: #d9f0dc;
+}
+
+.ov-plot.is-food { grid-column: 2; grid-row: 1; border-radius: 22px; background: #ffe6cf; }
+.ov-plot.is-health { grid-column: 2; grid-row: 2; border-radius: 22px; background: #e4eef3; }
+.ov-plot.is-fun { grid-column: 2; grid-row: 3; border-radius: 22px; background: #fde4ee; }
+
+.ov-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.ov-plot.is-grocery svg {
+  height: 78%;
+}
+
+.ov-plot:not(.is-grocery) svg {
+  position: absolute;
+  top: 8px;
+  right: 4px;
+  bottom: 8px;
+  width: 46%;
+  height: auto;
+}
+
+.ov-city.is-filtered .ov-plot.is-dim {
+  filter: saturate(0.15) brightness(1.06);
+  opacity: 0.5;
+}
+
+.ov-city.is-filtered .ov-plot.is-on {
+  box-shadow: inset 0 0 0 2px #333;
+}
+
+.ov-plot-label {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: left;
+  pointer-events: none;
+}
+
+.ov-plot:not(.is-grocery) .ov-plot-label {
+  top: 50%;
+  bottom: auto;
+  left: 12px;
+  transform: translateY(-50%);
+  max-width: none;
+  padding: 0;
+  background: transparent;
+}
+
+.ov-plot-label b {
+  white-space: nowrap;
+}
+
+.ov-plot-label b,
 .ov-store b,
 .ov-place b,
 .ov-plan b {
@@ -150,7 +221,7 @@
   letter-spacing: -0.08px;
 }
 
-.ov-zone small,
+.ov-plot-label small,
 .ov-store small,
 .ov-place small,
 .ov-plan small {
@@ -159,22 +230,6 @@
   font-size: 12px;
   line-height: 15px;
   color: #9299a2;
-}
-
-.ov-zone.is-grocery { left: 12px; bottom: 14px; }
-.ov-zone.is-food { right: 12px; top: 14px; }
-.ov-zone.is-health { right: 12px; bottom: 14px; }
-.ov-zone.is-fun { left: 12px; top: 14px; }
-
-.ov-here {
-  position: absolute;
-  left: 128px;
-  bottom: 78px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #ffdd2d;
-  box-shadow: 0 0 0 6px rgba(255, 221, 45, 0.35);
 }
 
 .ov-iconbtn {
