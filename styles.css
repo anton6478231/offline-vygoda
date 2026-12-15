@@ -2,7 +2,7 @@
   --text: #333333;
   --muted: #9299a2;
   --soft: rgba(51, 51, 51, 0.5);
-  --page: #f6f7f8;
+  --page: #ffffff;
   --bank: #eef0f3;
   --fill: rgba(0, 16, 36, 0.06);
   --yellow: #ffdd2d;
@@ -41,7 +41,7 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
   max-width: 100%;
   min-width: 0;
   height: min(844px, calc(100dvh - 80px));
-  background: var(--page);
+  background: #fff;
   border-radius: 44px;
   border: 8px solid #14161a;
   box-shadow: 0 30px 80px rgba(20, 24, 40, 0.28);
@@ -52,9 +52,9 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
 }
 .phone.tone-bank { background: var(--bank); }
 .statusbar {
+  display: none;
   height: 48px;
   flex: none;
-  display: flex;
   align-items: flex-end;
   justify-content: space-between;
   padding: 0 22px 6px;
@@ -89,12 +89,15 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
-  height: 48px;
-  padding: 0 8px;
-  background: rgba(246, 247, 248, 0.92);
-  background: color-mix(in srgb, var(--page) 88%, transparent);
-  backdrop-filter: blur(16px);
+  height: 52px;
+  padding: 6px 12px 0;
+  background: #fff;
 }
+.appbar .icon-btn {
+  background: rgba(247, 247, 247, 0.95);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tone-bank .appbar { background: transparent; }
 .appbar h1 {
   margin: 0;
@@ -114,7 +117,7 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
 }
 .icon-btn.ghost { pointer-events: none; }
 
-.seg-wrap { flex: none; padding: 0 16px 10px; background: rgba(246, 247, 248, 0.92); background: color-mix(in srgb, var(--page) 88%, transparent); }
+.seg-wrap { flex: none; padding: 8px 16px 4px; background: #fff; }
 .seg {
   position: relative;
   display: grid;
@@ -325,14 +328,14 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.card-head h2, .bleed-head h2 { font-size: 20px; line-height: 1.2; }
-.card-head p, .bleed-head p, .sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.3; }
+.card-head h2, .bleed-head h2 { font-size: 20px; line-height: 1.2; letter-spacing: 0.38px; font-weight: 700; }
+.card-head p, .bleed-head p, .sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: -0.24px; }
 .head-actions { display: flex; gap: 4px; }
 .mini {
-  width: 36px; height: 36px; border-radius: 12px; background: var(--fill);
-  display: grid; place-items: center; color: #555;
+  width: 44px; height: 44px; border-radius: 50%; background: transparent;
+  display: grid; place-items: center; color: #333;
 }
-.mini.is-on { background: var(--yellow); color: #333; }
+.mini.is-on { color: #333; }
 .bleed-head { padding: 22px 16px 10px; }
 .section-label {
   margin: 22px 16px 8px;
@@ -345,16 +348,17 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
 
 .pk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 16px 0; }
 .pk-tile {
+  align-items: flex-start;
   text-align: left;
-  min-height: 132px;
-  padding: 14px;
+  height: 120px;
+  padding: 12px;
   border-radius: 20px;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
+  background: rgba(0, 16, 36, 0.06);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 .pk-tile b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; }
 .stack { display: flex; }
@@ -481,8 +485,13 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
 
 .goods { width: 148px; text-align: left; }
 .goods-pic {
-  height: 132px; border-radius: 18px; position: relative;
-  display: grid; place-items: center;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 20px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #f6f7f8;
 }
 .goods-pic > svg { width: 52%; height: 52%; }
 .cb-pill svg { width: 12px; height: 12px; }
@@ -516,18 +525,18 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
 
 .plan {
   width: calc(100% - 32px);
-  margin: 16px 16px 0;
-  min-height: 84px;
-  border-radius: var(--r);
+  margin: 0 16px;
+  min-height: 56px;
+  border-radius: 16px;
   background: var(--yellow);
-  padding: 16px 16px 16px 18px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
   text-align: left;
 }
-.plan b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; }
-.plan small { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: #3f3a1c; }
+.plan b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.41px; line-height: 1.2; }
+.plan small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: #333; }
 .plan .chev { margin-left: auto; flex: none; }
 
 .event-card {
@@ -708,6 +717,86 @@ button:focus-visible, .tap:focus-visible { outline: 2px solid #428bf9; outline-o
   font-weight: 750;
 }
 .total b { font-family: var(--round); font-size: 28px; letter-spacing: -0.04em; }
+
+.feed { display: flex; flex-direction: column; gap: 20px; padding: 8px 0 32px; }
+.feed > .card { margin: 0 16px; }
+.feed > .pk { padding: 0 16px; }
+.feed > .plan, .feed > .event-card { margin: 0 16px; width: auto; }
+
+.hero { display: flex; flex-direction: column; align-items: center; padding: 4px 16px 0; }
+.hero-title { font-size: 20px; font-weight: 700; letter-spacing: 0.38px; }
+.hero-amount {
+  margin-top: 8px;
+  font-family: var(--round);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.36px;
+  line-height: 1;
+}
+
+.nav-actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 342px;
+  margin: 24px auto 0;
+}
+.nav-actions.in-card { max-width: none; margin: 4px 0 8px; padding: 0 12px 8px; }
+.nav-action { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.nav-action-icon {
+  width: 54px; height: 56px; border-radius: 100px;
+  background: rgba(0, 16, 36, 0.06);
+  display: grid; place-items: center;
+}
+.nav-action.is-disabled .nav-action-icon { opacity: 0.45; }
+.nav-action-label { font-size: 13px; letter-spacing: -0.08px; text-align: center; line-height: 1.15; }
+
+.pk-top { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+.pk-name { flex: 1; font-size: 15px; font-weight: 600; letter-spacing: -0.24px; line-height: 1.25; text-align: left; }
+.btn-s {
+  height: 30px; padding: 0 12px; border-radius: 100px; background: var(--yellow);
+  font-size: 13px; font-weight: 600; letter-spacing: -0.08px;
+  display: inline-flex; align-items: center; align-self: flex-start; width: auto;
+}
+.pk-stack { display: flex; }
+.pk-stack i {
+  width: 40px; height: 40px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 16, 36, 0.06);
+  margin-left: -10px;
+}
+.pk-stack i:first-child { margin-left: 0; z-index: 4; }
+.pk-stack i:nth-child(2) { z-index: 3; }
+.pk-stack i:nth-child(3) { z-index: 2; }
+.pk-stack i:nth-child(4) { z-index: 1; }
+
+.days { display: flex; gap: 8px; padding: 0 16px 16px; overflow-x: auto; scrollbar-width: none; }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  width: 64px; min-height: 74px; flex: none; border-radius: 16px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.day span { font-size: 13px; color: var(--muted); }
+.day b { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.day small { color: #c5c8ce; display: grid; }
+.day.on { box-shadow: 0 0 0 1.5px #428bf9; }
+
+.cell {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+}
+.cell-title { font-size: 17px; letter-spacing: -0.41px; }
+.cell-title b { font-weight: 700; }
+.cell-sub { font-size: 13px; letter-spacing: -0.08px; color: var(--muted); }
+
+.shelf-title { padding-bottom: 0; }
+.card .hscroll { padding-bottom: 4px; }
 
 @media (max-width: 720px) {
   body { display: block; background: var(--page); overflow-x: hidden; }

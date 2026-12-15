@@ -50,6 +50,8 @@ const offers = [
   { id: "rzd", name: "РЖД", letter: "Р", bg: "#e21a1a", cb: "5%", kind: "Кэшбэк", cond: "на билеты", desc: "Поезда по России", tint: "orange" },
   { id: "gold", name: "Золотое Яблоко", letter: "З", bg: "#111", cb: "10%", kind: "Кэшбэк", cond: "до 31 декабря", desc: "Косметика", tint: "pink" },
   { id: "ozon", name: "Ozon", letter: "O", bg: "#005bff", cb: "5%", kind: "Кэшбэк", cond: "по вторникам", desc: "Маркетплейс", tint: "violet" },
+  { id: "sber", name: "Анализы в СберЗдоровье", letter: "С", bg: "#21a038", cb: "35%", kind: "Кэшбэк", cond: "за одну покупку онлайн", desc: "Анализы", tint: "green" },
+  { id: "lenta-d", name: "Лента Доставка", letter: "Л", bg: "#0b4da2", cb: "до 40%", kind: "Кэшбэк", cond: "за одну покупку онлайн", desc: "Доставка продуктов", tint: "violet" },
 ];
 
 const brands = [
@@ -140,6 +142,9 @@ function icon(name, size = 22) {
     gift: '<rect x="4" y="10" width="16" height="9" rx="1.5"/><path d="M4 14h16M12 10v9M12 10c-2.5 0-4-2-3-3.5S12 7 12 10c0-3 2.2-4.2 3.2-3.4S14.5 10 12 10"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     scan: '<path d="M7 4H5a1 1 0 0 0-1 1v2M17 4h2a1 1 0 0 1 1 1v2M7 20H5a1 1 0 0 1-1-1v-2M17 20h2a1 1 0 0 0 1-1v-2M4 12h16"/>',
+    fork: '<path d="M8 4v6a2 2 0 0 0 2 2V20"/><path d="M8 8h4"/><path d="M16 4c0 3-2 4-2 8v8"/>',
+    pencil: '<path d="M13.5 6.5 17.5 10.5"/><path d="M5 19l1.2-4.2L15.8 5.2a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8.2 18.8z"/>',
+    lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
     safe: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="12" r="2.2"/>',
     send: '<path d="M5 12h12"/><path d="M13 6l6 6-6 6"/>',
@@ -230,10 +235,10 @@ function appbar(title, backHash) {
   return `<header class="appbar">${backBtn}<h1>${title}</h1><span class="icon-btn ghost"></span></header>`;
 }
 
-function appbarSearch(title) {
-  return `<header class="appbar">
+function appbarSearch() {
+  return `<header class="appbar appbar-plain">
     <button class="icon-btn tap" data-act="back" aria-label="Назад">${icon("back")}</button>
-    <h1>${title}</h1>
+    <h1 class="sr">Кэшбэк</h1>
     <button class="icon-btn tap" data-go="/search" aria-label="Поиск">${icon("search")}</button>
   </header>`;
 }
@@ -249,7 +254,7 @@ function segment() {
 
 function goodsCard(p) {
   return `<button class="goods tap" data-go="/product/${p.id}">
-    <span class="goods-pic" style="background:${p.tint}">${art(p.kind)}<span class="cb-pill">${icon("crown", 12)} ${p.cb}</span></span>
+    <span class="goods-pic">${art(p.kind)}<span class="cb-pill">${icon("crown", 12)} ${p.cb}</span></span>
     <span class="goods-name">${p.name}</span>
     <span class="goods-price">${p.price}</span>
   </button>`;
@@ -289,7 +294,20 @@ function heartBtn(id, on) {
 }
 
 function scenarioBtn(id, ic, label) {
-  return `<button class="scenario tap" data-go="/scenario/${id}">${icon(ic, 22)}<span>${label}</span></button>`;
+  return `<button class="nav-action tap" data-go="/scenario/${id}"><span class="nav-action-icon">${icon(ic, 24)}</span><span class="nav-action-label">${label}</span></button>`;
+}
+
+function todayRows() {
+  const rows = [
+    ["35%", "Анализы в СберЗдоровье", "Кэшбэк за одну покупку онлайн", "sber"],
+    ["до 40%", "Лента Доставка", "Кэшбэк за одну покупку онлайн", "lenta-d"],
+    ["10%", "Самокат", "На первый заказ", "samokat"],
+    ["7%", "Яндекс Лавка", "На продукты", "lavka"],
+  ];
+  return rows.map(([cb, name, sub, id]) => `<button class="cell tap" data-go="/offer/${id}">
+    <span class="cell-title"><b>${cb}</b> ${name}</span>
+    <span class="cell-sub">${sub}</span>
+  </button>`).join("");
 }
 
 function bank() {
@@ -336,40 +354,43 @@ function bank() {
 
 function onlineFeed() {
   const pinned = state.pinned ? `<section class="card">
-      <div class="card-head"><div><h2>Закреплено</h2><p>${favStores().map((s) => s.name).join(", ")} · с главной офлайна</p></div></div>
-      <div class="hscroll" data-dots="pin">${shelfProducts().slice(0, 8).map(goodsCard).join("")}</div>
+      <div class="card-head"><div><h2>Закреплено</h2><p>${favStores().map((s) => s.name).join(", ")}</p></div></div>
+      <div class="hscroll">${shelfProducts().slice(0, 8).map(goodsCard).join("")}</div>
     </section>` : "";
-  const actions = state.pinActions ? `<div class="pinned-row">
-      ${scenarioBtn("instore", "shop", "В магазине")}
-      ${scenarioBtn("home", "home", "Домой")}
-      ${scenarioBtn("poster", "movie", "Афиша")}
-      ${scenarioBtn("event", "cal", "Событие")}
-    </div>` : "";
-  return `${pinned}${actions}
+  const actions = state.pinActions ? `<div class="nav-actions">${scenarioBtn("instore", "shop", "В магазине")}${scenarioBtn("home", "home", "Домой")}${scenarioBtn("poster", "movie", "Афиша")}${scenarioBtn("event", "cal", "Событие")}</div>` : "";
+  const days = [["Пн", "29"], ["Вт", "30"], ["Ср", "31"], ["Чт", "1"], ["Пт", "2", true]];
+  return `<div class="hero">
+      <div class="hero-title">Кэшбэк</div>
+      <div class="hero-amount">1 328 ₽</div>
+      <div class="nav-actions">
+        <button class="nav-action tap" data-act="soon"><span class="nav-action-icon">${icon("send", 24)}</span><span class="nav-action-label">Потратить</span></button>
+        <button class="nav-action tap is-disabled" data-act="soon"><span class="nav-action-icon"></span><span class="nav-action-label">Привилегии</span></button>
+        <button class="nav-action tap" data-act="soon"><span class="nav-action-icon">${icon("fork", 24)}</span><span class="nav-action-label">Еда</span></button>
+        <button class="nav-action tap" data-act="soon"><span class="nav-action-icon">${icon("pencil", 24)}</span><span class="nav-action-label">Изменить</span></button>
+      </div>
+    </div>
     <div class="pk">
       <button class="pk-tile tap" data-go="/pk">
-        <b>Повышенный кэшбэк декабря</b>
-        ${stack(pkNow)}
+        <span class="pk-top"><span class="pk-name">Повышенный кэшбэк в ноябре</span><span class="badge">1</span></span>
+        <span class="btn-s">Выбрать</span>
       </button>
       <button class="pk-tile tap" data-go="/pk?month=prev">
-        <b>Повышенный кэшбэк ноября</b>
-        ${stack(pkPrev)}
+        <span class="pk-name">Повышенный кэшбэк октябре</span>
+        <span class="pk-stack"><i></i><i></i><i></i><i></i></span>
       </button>
     </div>
+    ${pinned}${actions}
     <section class="card">
-      <div class="card-head"><div><h2>Доступно уже сегодня</h2><p>Партнёры с кэшбэком</p></div></div>
-      <div class="hscroll">${offers.slice(0, 5).map(offerCard).join("")}</div>
+      <div class="card-head"><div><h2>Мое любимое</h2><p>Отмечайте бренды сердечком — их предложения появятся здесь</p></div></div>
     </section>
     <section class="card">
-      <div class="card-head"><div><h2>Популярные бренды</h2></div></div>
-      <div class="hscroll">${brands.map(brandCard).join("")}</div>
+      <div class="card-head"><div><h2>Подарим кэшбэк 99% на Яндекс Плюс</h2><p>Если зайдёте сюда 5 дней подряд</p></div></div>
+      <div class="days">${days.map(([d, n, on]) => `<div class="day${on ? " on" : ""}"><span>${d}</span><b>${n}</b>${on ? "" : `<small>${icon("lock", 14)}</small>`}</div>`).join("")}</div>
     </section>
-    <div class="section-label">Все предложения</div>
-    ${offers.map((o) => `<button class="orow tap" data-go="/offer/${o.id}">
-      ${logo(o.letter, o.bg, o.fg || "#fff")}
-      <span class="orow-text"><b>${o.name}</b><small>${o.desc}</small></span>
-      <span class="orow-cb">${o.cb}</span>
-    </button>`).join("")}`;
+    <section class="card">
+      <div class="card-head"><div><h2>Доступно уже сегодня</h2></div></div>
+      ${todayRows()}
+    </section>`;
 }
 
 function offlineFeed() {
@@ -395,31 +416,35 @@ function offlineFeed() {
         </button>`).join("")}
       </div>
     </section>
-    <div class="bleed-head">
-      <div>
-        <h2>Товары рядом</h2>
-        <p>${names}</p>
+    <section class="card shelf-card">
+      <div class="card-head">
+        <div>
+          <h2>Товары рядом</h2>
+          <p>${names}</p>
+        </div>
+        <div class="head-actions">
+          ${heartBtn(primary.id, loved)}
+          <button class="mini tap${state.pinned ? " is-on" : ""}" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить на главной">${icon(state.pinned ? "pinOn" : "pin", 20)}</button>
+        </div>
       </div>
-      <div class="head-actions">
-        ${heartBtn(primary.id, loved)}
-        <button class="mini tap${state.pinned ? " is-on" : ""}" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить на главной">${icon(state.pinned ? "pinOn" : "pin", 18)}</button>
+      <div class="hscroll" data-dots="goods">${goods.map(goodsCard).join("")}</div>
+      <div class="dots" data-for="goods">${Array.from({ length: 5 }, () => "<span></span>").join("")}</div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Быстрые действия</h2>
+          <p>${state.pinActions ? "Закреплены в кэшбэке" : "Можно закрепить в разделе"}</p>
+        </div>
+        <button class="mini tap${state.pinActions ? " is-on" : ""}" data-act="pin-actions" aria-pressed="${state.pinActions}" aria-label="Закрепить действия">${icon(state.pinActions ? "pinOn" : "pin", 20)}</button>
       </div>
-    </div>
-    <div class="hscroll" data-dots="goods">${goods.map(goodsCard).join("")}</div>
-    <div class="dots" data-for="goods">${Array.from({ length: 5 }, () => "<span></span>").join("")}</div>
-    <div class="bleed-head">
-      <div>
-        <h2>Быстрые действия</h2>
-        <p>${state.pinActions ? "Закреплены в кэшбэке" : "Можно закрепить в разделе"}</p>
+      <div class="nav-actions in-card">
+        ${scenarioBtn("instore", "shop", "Я в магазине")}
+        ${scenarioBtn("home", "home", "Еду домой")}
+        ${scenarioBtn("poster", "movie", "У афиши")}
+        ${scenarioBtn("event", "cal", "Событие")}
       </div>
-      <button class="mini tap${state.pinActions ? " is-on" : ""}" data-act="pin-actions" aria-pressed="${state.pinActions}" aria-label="Закрепить действия">${icon(state.pinActions ? "pinOn" : "pin", 18)}</button>
-    </div>
-    <div class="scenarios">
-      ${scenarioBtn("instore", "shop", "Я в магазине")}
-      ${scenarioBtn("home", "home", "Еду домой")}
-      ${scenarioBtn("poster", "movie", "У афиши")}
-      ${scenarioBtn("event", "cal", "Событие")}
-    </div>
+    </section>
     <button class="plan tap" data-go="/plan">
       <span><b>Спланировать поход за выгодой</b><small>${state.routeSaved ? "Маршрут сохранён · до 340 ₽" : "3 точки · до 340 ₽ кэшбэка"}</small></span>
       <span class="chev">${icon("chev")}</span>
@@ -429,7 +454,7 @@ function offlineFeed() {
       <span class="grow"><b>${labelOf(whens, state.event.when)} · ${labelOf(wheres, state.event.where)}</b><small>${labelOf(whys, state.event.why)}${state.event.push ? " · напомним пушем" : ""}</small></span>
       ${icon("chev", 18)}
     </button>` : ""}
-    <div class="bleed-head"><div><h2>Магазины с товарами</h2><p>Рядом и у дома</p></div></div>
+    <div class="card-head shelf-title"><div><h2>Магазины с товарами</h2><p>Рядом и у дома</p></div></div>
     <div class="hscroll" data-dots="stores">${stores.map((s) => {
       const on = state.favs.includes(s.id);
       return `<div class="store">
@@ -442,7 +467,7 @@ function offlineFeed() {
         <div class="dist">${s.dist} ${s.from}</div>
       </div>`;
     }).join("")}</div>
-    <div class="bleed-head"><div><h2>Места с выгодой</h2><p>От дома, работы и по пути</p></div></div>
+    <div class="card-head shelf-title"><div><h2>Места с выгодой</h2><p>От дома, работы и по пути</p></div></div>
     <div class="hscroll">${places.map((p) => `<button class="place tap" data-go="/place/${p.id}">
       <span class="place-top">${logo(p.letter, p.bg)}<span><b>${p.name}</b><small>${p.sub}</small></span></span>
       <span class="dist">${p.meta}</span>
@@ -450,7 +475,7 @@ function offlineFeed() {
 }
 
 function cashback() {
-  return `${appbarSearch("Кэшбэки")}${segment()}<div class="scroll">${state.mode === "offline" ? offlineFeed() : onlineFeed()}</div>`;
+  return `${appbarSearch()}${segment()}<div class="scroll"><div class="feed">${state.mode === "offline" ? offlineFeed() : onlineFeed()}</div></div>`;
 }
 
 function labelOf(list, id) { return list.find((x) => x.id === id)?.label || ""; }
