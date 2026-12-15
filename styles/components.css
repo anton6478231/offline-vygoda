@@ -1,0 +1,1994 @@
+/* ---------- Апп-бар ---------- */
+.appbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  z-index: 20;
+  padding-top: var(--statusbar);
+  padding-bottom: var(--appbar-pad-bottom);
+  transition: background-color var(--dur-fast) ease;
+  pointer-events: none;
+}
+
+.appbar.is-solid {
+  background: var(--c-bg);
+}
+
+.appbar.is-transparent {
+  background: transparent;
+}
+
+/* доп. строка шапки (чипсы ленты 07): висит под апп-баром, сам апп-бар не растёт — место под ней
+   не занято, пока строка скрыта */
+.appbar-extra {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
+
+.appbar-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--appbar-controls);
+  padding: 0 var(--gutter);
+  gap: var(--sp-2);
+}
+
+.appbar-left,
+.appbar-right {
+  /* одинаковая ширина слева и справа — заголовок всегда по центру экрана,
+     сколько бы кнопок ни было с каждой стороны */
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 44px;
+}
+
+/* стороны стали шире — касания ловят только сами кнопки, а не пустое место вокруг */
+.appbar-left > *,
+.appbar-right > * {
+  pointer-events: auto;
+}
+
+.appbar-right {
+  justify-content: flex-end;
+}
+
+.appbar-center {
+  flex: 0 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--sp-2);
+}
+
+.appbar-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--c-label);
+}
+
+.appbar-btn[hidden] {
+  display: none;
+}
+
+.glass {
+  background: var(--c-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.03);
+}
+
+.appbar-title {
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  color: var(--c-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+
+.appbar-title.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.progress {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 8px;
+  margin: -4px 0 0 -70px;
+  border-radius: 4px;
+  background: #eceef1;
+  overflow: hidden;
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--c-info);
+  transition: width var(--dur-base) var(--ease-ios);
+}
+
+.heart-btn {
+  position: relative;
+  transition: opacity var(--dur-fast) ease, transform var(--dur-base) var(--ease-ios), width var(--dur-base) var(--ease-ios), margin var(--dur-base) var(--ease-ios);
+}
+
+/* скрытое сердце не занимает места: при появлении оно раздвигается и сдвигает поиск влево */
+.heart-btn.is-off {
+  width: 0;
+  margin-left: calc(-1 * var(--sp-2));
+  opacity: 0;
+  transform: scale(0.4);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heart-btn .heart-filled {
+  position: absolute;
+  inset: 10px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.heart-btn.is-flash .heart-filled,
+.heart-btn.is-active .heart-filled {
+  opacity: 1;
+}
+
+.heart-btn.is-flash .heart-outline,
+.heart-btn.is-active .heart-outline {
+  opacity: 0;
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--c-brand);
+  color: var(--c-text);
+}
+
+.btn-dark {
+  background: var(--c-dark);
+  color: var(--c-on-dark);
+}
+
+.btn-l {
+  width: 100%;
+  height: 56px;
+  padding: 0 10px;
+  border-radius: var(--r-s);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+}
+
+.btn-s {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+}
+
+.btn-link {
+  color: var(--c-info);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  padding: 8px;
+  margin: -8px;
+  border-radius: 10px;
+}
+
+.btn-link:disabled {
+  opacity: 1;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 50px;
+  background: var(--c-red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+}
+
+/* Нижняя закреплённая панель с главным действием */
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: auto;
+  padding: 24px var(--gutter) calc(30px + var(--safe-bottom));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 47%);
+}
+
+.screen-flex {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Чипсы ---------- */
+.chips-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chips-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--gutter) var(--sp-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--c-fill);
+  color: var(--c-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+  border: 1px solid transparent;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.chip-text {
+  padding: 10px 4px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chip-m {
+  padding: 0 9px;
+}
+
+.chip-m.is-active {
+  background: var(--c-info);
+  color: var(--c-bg-page);
+}
+
+/* чипс с логотипом: логотип в круге с равным отступом 4px, текст отделён 6px */
+.chip-s {
+  padding: 4px 12px 4px 4px;
+}
+
+.chip-s .chip-text {
+  padding: 0 0 0 6px;
+}
+
+.chip-s.is-active {
+  border-color: var(--c-info);
+}
+
+.chip-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee;
+}
+
+.chip:disabled {
+  cursor: default;
+}
+
+/* ---------- Строки списков ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding-left: var(--gutter);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 72px;
+  border-radius: 16px;
+}
+
+.row-main:disabled {
+  cursor: default;
+}
+
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eef0f3;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+img.is-broken {
+  opacity: 0;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.row-title {
+  display: flex;
+  min-width: 0;
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.row-value,
+.row-dot {
+  flex: none;
+  white-space: pre;
+}
+
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-sub {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-secondary);
+  white-space: nowrap;
+}
+
+.row-hot {
+  flex: none;
+  color: var(--c-red);
+}
+
+.row-sub-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Сердце ---------- */
+.heart {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--c-label);
+}
+
+.heart > * {
+  grid-area: 1 / 1;
+}
+
+.heart .heart-filled {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 160ms ease, transform 220ms var(--ease-spring);
+}
+
+.heart .heart-outline {
+  transition: opacity 160ms ease;
+}
+
+/* контур сердечка внутри белый — на фото и цветных плитках сердечко читается */
+.heart .heart-outline path {
+  fill: #fff;
+}
+
+.heart[aria-pressed='true'] .heart-filled,
+.heart.is-hint .heart-filled {
+  opacity: 1;
+  transform: none;
+}
+
+.heart[aria-pressed='true'] .heart-outline,
+.heart.is-hint .heart-outline {
+  opacity: 0;
+}
+
+/* ---------- Карточки ---------- */
+.card {
+  background: var(--c-bg);
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) var(--sp-3) var(--sp-5);
+}
+
+.card-header-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.38px;
+  color: var(--c-text);
+  line-height: 1.2;
+}
+
+.card-subtitle {
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  color: var(--c-text-secondary);
+  line-height: 20px;
+}
+
+.card-link {
+  flex: none;
+}
+
+.inline-logo {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  vertical-align: 0;
+}
+
+/* Плитка «В ноябре» */
+.card-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  padding: 16px 20px; /* справа всегда 20px — и с кнопкой «Выбрать», и с иконками категорий */
+  border-radius: var(--r-l);
+}
+
+.card-mini.is-flat {
+  background: var(--c-fill);
+}
+
+.card-mini.is-raised {
+  background: var(--c-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-mini-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.38px;
+  color: var(--c-text);
+}
+
+.card-mini-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.icon-stack {
+  display: flex;
+  padding-left: 8px;
+}
+
+.icon-stack-item {
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--c-bg);
+}
+
+/* Ячейка в «Мое любимое» */
+.cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--sp-4) 0 var(--sp-5);
+  transition: opacity var(--dur-base) ease;
+}
+
+.cell-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+}
+
+.cell-title {
+  display: flex;
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  color: var(--c-text);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.cell-value {
+  flex: none;
+  white-space: pre;
+}
+
+.cell-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-sub {
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-chevron {
+  color: var(--c-text-secondary);
+}
+
+.cell.is-dim {
+  opacity: 0.35;
+}
+
+.boost-new {
+  display: inline-block;
+  color: var(--c-green-strong);
+}
+
+.boost-arrow {
+  white-space: pre;
+}
+
+/* Карточка оффера (вертикальная) */
+.ocard {
+  position: relative;
+  flex: none;
+}
+
+.ocard-m {
+  width: 180px;
+}
+
+/* цветной фон плиток (настройка ленты 07): цвет категории с прозрачностью 10% вместо серого */
+.is-tinted .ocard-tile[data-tint] {
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+}
+[data-tint='violet'] { --tint: var(--c-cat-violet); }
+[data-tint='orange'] { --tint: var(--c-cat-orange); }
+[data-tint='green'] { --tint: var(--c-cat-green); }
+[data-tint='grey'] { --tint: var(--c-cat-grey); }
+[data-tint='pink'] { --tint: var(--c-cat-pink); }
+[data-tint='yellow'] { --tint: var(--c-cat-yellow); }
+
+.ocard-main {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-m);
+}
+
+.ocard-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* плитки ленты — всегда 3:4 (ширина к высоте): оффер, промокод и стирашка одной формы */
+  aspect-ratio: 3 / 4;
+  padding: var(--sp-3);
+  border-radius: var(--r-m);
+  background: var(--c-fill);
+  overflow: hidden;
+}
+
+.ocard-image {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  /* растёт вместе с плиткой: доля ширины (было 78% — 140 из 180 на экране 375, +15%) */
+  width: 90%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: left top;
+  pointer-events: none;
+}
+
+.ocard-s .ocard-image {
+  /* --pic-size — размер картинки из настройки ленты 07 */
+  width: var(--pic-size, 78%); /* было 68% — 112 из 166 на экране 375, +15% */
+}
+
+.ocard-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  color: var(--c-text);
+}
+
+.ocard-crown {
+  display: none;
+}
+
+.ocard-value {
+  padding-right: 28px;
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.36px;
+  white-space: nowrap;
+}
+
+.ocard-kind {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.24px;
+}
+
+.ocard-terms {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-muted);
+}
+
+.ocard-terms .is-hot {
+  color: var(--c-red);
+}
+
+.ocard-logo {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* --logo-size — размер логотипа из настройки ленты 07 (нет — как в макете) */
+.ocard-s .ocard-logo {
+  width: var(--logo-size, 48px);
+  height: var(--logo-size, 48px);
+}
+
+.ocard-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* тонкая полупрозрачная обводка поверх логотипа: светлые логотипы (Kitfort) не сливаются с плиткой */
+.ocard-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(0, 16, 36, 0.08);
+  pointer-events: none;
+}
+
+.ocard-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-1);
+}
+
+.ocard-name {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.41px;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ocard-desc {
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ocard-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+/* Карточка товара */
+.pcard {
+  position: relative;
+  flex: none;
+  width: 200px;
+}
+
+.pcard-main {
+  display: block;
+  width: 100%;
+}
+
+.pcard-tile {
+  height: 250px;
+  border-radius: var(--r-m);
+  background: var(--c-fill);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.pcard-image {
+  /* фото на всю высоту плитки: квадратный снимок обрезается по бокам, а не сжимается */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pcard-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 4px 4px;
+}
+
+.pcard-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--c-text);
+}
+
+/* «Кэшбэк» — 15px, как подпись на карточках ленты (.ocard-kind) */
+.pcard-price .ocard-kind {
+  font-family: var(--font-text);
+}
+
+.pcard-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pcard-name {
+  font-size: 13px;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pcard-pay {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--c-text);
+}
+
+.pcard-heart {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+}
+
+.pcard-compact { width: 140px; }
+.pcard-compact .pcard-tile { position: relative; height: 140px; border-radius: var(--r-xs); background: var(--c-bg-page); }
+.pcard-compact .pcard-caption { padding: var(--sp-3) var(--sp-1) 0; }
+.pcard-compact .pcard-name, .popular-brand-name {
+  font: 15px/18px var(--font-text);
+  letter-spacing: -.24px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.pcard-compact .pcard-pill, .popular-brand .pcard-pill {
+  position: absolute;
+  height: 20px;
+  gap: 2px;
+  padding: 0 6px 0 4px;
+  font: 600 13px/16px var(--font-text);
+  white-space: nowrap;
+}
+.pcard-compact .pcard-pill { left: var(--sp-3); bottom: var(--sp-3); }
+
+.popular-brand-name {
+  width: 100%;
+  text-align: center;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+
+.popular-brand {
+  flex: 0 0 90px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.popular-brand-avatar { position: relative; width: 80px; height: 80px; }
+.popular-brand-avatar > img { display: block; border-radius: 50%; object-fit: cover; }
+.popular-brand .pcard-pill {
+  top: 0;
+  right: 0;
+  padding-inline: 6px;
+  box-shadow: 0 0 0 2px var(--c-bg);
+}
+
+/* Горизонтальная лента карточек */
+.hscroll {
+  display: flex;
+  gap: var(--sp-3);
+  padding: 0 var(--gutter) var(--sp-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+
+.hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hscroll > * {
+  scroll-snap-align: start;
+}
+
+/* ---------- Шторка ---------- */
+.sheet-host {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--c-scrim);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px var(--gutter) calc(64px + var(--safe-bottom));
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--c-bg);
+  box-shadow: var(--shadow-sheet);
+  text-align: center;
+}
+
+.sheet-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 28px;
+  border-radius: 3px;
+  background: #d6d9de;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.38px;
+  color: var(--c-text);
+  margin-bottom: 28px;
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.star {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #eceef1;
+  transition: color var(--dur-fast) ease;
+}
+
+.star.is-on {
+  color: var(--c-brand);
+}
+
+/* ---------- Тост ---------- */
+.toast-host {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(110px + var(--safe-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gutter);
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(40, 40, 40, 0.94);
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Пустые состояния и загрузка ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100%;
+  padding: 32px var(--gutter);
+  text-align: center;
+}
+
+.empty-state .btn {
+  max-width: 320px;
+  margin-top: 12px;
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--c-text);
+}
+
+.empty-text {
+  font-size: 15px;
+  color: var(--c-text-secondary);
+}
+
+.boot-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #e6e8eb;
+  border-top-color: var(--c-info);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.img-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #e9ecf1;
+  color: var(--c-text-secondary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.avatar .img-fallback {
+  font-size: 22px;
+}
+
+/* Шторка со списком (офферы следующих дней) */
+.sheet-content {
+  display: flex;
+  flex-direction: column;
+  max-height: 86%;
+  padding: 8px 0 0;
+  text-align: left;
+}
+
+.sheet-content .sheet-grabber {
+  margin-bottom: 12px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 var(--gutter) 16px var(--sp-5);
+}
+
+.sheet-head-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-content .sheet-title {
+  margin: 0;
+}
+
+.sheet-subtitle {
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  line-height: 20px;
+  color: var(--c-text-secondary);
+}
+
+.sheet-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-fill-strong);
+  color: var(--c-text);
+}
+
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+/* Заблокированный оффер: серый, вместо лайка замок, но открывается */
+.ocard.is-locked .ocard-tile,
+.ocard.is-locked .ocard-caption {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.ocard-lock {
+  display: grid;
+  place-items: center;
+  color: var(--c-text-secondary);
+  pointer-events: none;
+}
+
+/* ---------- Скретч-карточка в ленте ---------- */
+/* Размер плитки и подпись как у карточки оффера, типографика приза — из стилей ленты */
+.scard {
+  /* стирашка во всю высоту ячейки ленты — вместе с местом под подписью соседних карточек */
+  position: relative;
+  min-height: 216px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* в сплошной ленте (07) — плитка 3:5, выше оффера: без подписи она иначе выглядела короче соседей */
+.shelf-mixed .scard {
+  align-self: start;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 5;
+}
+
+.scard-zone {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+.scard-prize {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  text-align: center;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--r-m);
+}
+
+.scard-prize-logo {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin-bottom: var(--sp-1);
+  /* у видео белый фон — на зелёном свечении приза он не должен быть виден */
+  mix-blend-mode: multiply;
+}
+
+/* как .ocard-value */
+.scard-prize-percent {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.36px;
+  line-height: 1.1;
+  color: var(--c-text);
+}
+
+/* как .ocard-kind */
+.scard-prize-title {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  color: var(--c-text);
+}
+
+/* как .ocard-terms */
+.scard-prize-sub {
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-muted);
+}
+
+.scard-canvas,
+.scard-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scard-canvas {
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 500ms ease;
+}
+
+.scard-particles {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scard-zone.is-revealed .scard-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* ---------- Карточка промокода (макет 662:145964) ---------- */
+.promo {
+  position: relative;
+}
+
+.promo-main {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-m);
+}
+
+/* плитка той же формы 3:4, что у оффера: голубая, контент сверху, код снизу */
+.promo-tile {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) 0;
+  border-radius: var(--r-m);
+  background: rgba(66, 139, 249, 0.1);
+  overflow: hidden;
+}
+
+.promo-top {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--sp-3);
+}
+
+.promo-logo {
+  flex: none;
+  width: var(--logo-size, 56px);
+  height: var(--logo-size, 56px);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.promo-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promo-texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* срок промокода: на узком экране плитке не хватает высоты — показываем от 400px */
+.promo-date {
+  display: none;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-muted);
+}
+
+@media (min-width: 400px) {
+  .promo-date {
+    display: block;
+  }
+}
+
+.promo-terms {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-muted);
+}
+
+.promo .ocard-value.is-long {
+  font-size: 20px;
+  line-height: 36px; /* та же высота строки, что у 30px, — ничего ниже не сдвигается */
+}
+
+/* низ плитки: перфорация и код всегда на одной высоте */
+.promo-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  /* на экране 375 низ плитки — 45px; плитка шире и выше — половина прибавки высоты уходит сюда:
+     перфорация поднимается ближе к условиям, код встаёт посередине нижней части */
+  min-height: max(45px, calc(45px + (100% - 197px) / 2));
+}
+
+/* перфорация между условиями и кодом — белый пунктир из макета */
+.promo-perf {
+  display: block;
+  width: 100%;
+  height: 11px;
+  max-width: none;
+}
+
+.promo-code {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 0 7px 0 var(--sp-3);
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  color: var(--c-text);
+}
+
+.promo-code-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.promo-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Повышенный кэшбэк: две плитки (макет 693:151396) ---------- */
+.pk-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pk-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-width: 0;
+  height: 120px;
+  padding: 12px;
+  border-radius: var(--r-m);
+  text-align: left;
+}
+
+.pk-tiles.is-flat .pk-tile {
+  background: var(--c-fill);
+}
+
+/* на главной фон страницы серый — плитки белые и плоские, без тени */
+.pk-tiles.is-raised .pk-tile {
+  background: var(--c-bg);
+}
+
+.pk-tile-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.pk-tile-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.24px;
+  color: var(--c-text);
+}
+
+.pk-tile-top .badge {
+  flex: none;
+}
+
+/* стопка иконок категорий: 40px, наезжают на 10px, белая обводка 2px */
+.pk-tile-stack {
+  display: flex;
+  isolation: isolate;
+}
+
+.pk-tile-icon {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--c-bg);
+}
+
+.pk-tile-icon + .pk-tile-icon {
+  margin-left: -10px;
+}
+
+/* первая иконка — сверху, дальше каждая уходит под соседку слева */
+.pk-tile-icon:nth-child(1) { z-index: 4; }
+.pk-tile-icon:nth-child(2) { z-index: 3; }
+.pk-tile-icon:nth-child(3) { z-index: 2; }
+.pk-tile-icon:nth-child(4) { z-index: 1; }
+
+/* ---------- Карточка товара (макет 710:155116) ---------- */
+.goods {
+  position: relative;
+  min-width: 0;
+}
+
+.goods-main {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.goods-pic {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-m);
+  background: var(--c-bg-page);
+  overflow: hidden;
+}
+
+.goods-pic img {
+  width: 100%;
+  height: 100%;
+  /* По умолчанию фото целиком; заполнение плитки включает настройка 07. */
+  object-fit: contain;
+}
+
+/* продукты (лента 07): квадрат, продукт по центру с полями — как на полке «Вы уже заказывали» */
+.goods.is-square .goods-pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.goods.is-square .goods-pic img {
+  width: 79.46%;
+  height: 79.46%;
+}
+
+/* белый фон снимка сливается с серой плиткой (Overlay с darken в макете) */
+.goods-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-bg-page);
+  mix-blend-mode: darken;
+  pointer-events: none;
+}
+
+.goods-rating {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2px 0;
+}
+
+.goods-rating-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16px;
+  min-width: 16px;
+  padding: 0 2px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: var(--c-text);
+}
+
+.goods-rating-icon { display: flex; align-items: center; height: 16px; padding-left: 1px; }
+.goods-rating-starbox { position: relative; display: block; width: 10px; height: 10px; }
+.goods-rating .goods-rating-star { position: absolute; left: .625px; top: .625px; width: auto; height: auto; }
+.goods-rating-label { padding: 1.5px 2px; font: 700 11px/13px var(--font-text); letter-spacing: -.1px; white-space: nowrap; }
+
+.goods .promo-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+/* точки галереи под фото: первая тёмная */
+.goods-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.goods-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.goods-dots .is-on {
+  background: var(--c-text);
+}
+
+.goods-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 0 4px;
+  color: var(--c-text);
+}
+
+.goods-old {
+  display: flex;
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+  color: var(--c-text-secondary);
+  margin-bottom: -4px; /* старая цена прижата к новой: в макете между ними 2px */
+}
+
+.goods-discount {
+  color: var(--c-green);
+}
+
+.goods-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.41px;
+}
+
+.goods-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+}
+
+.goods-brand {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* большая карточка (макет 720:155762): описание в одну строку */
+.goods.is-big .goods-desc {
+  -webkit-line-clamp: 1;
+}
+
+.goods-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.goods-shop {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goods-shop-logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 10px;
+}
+
+.goods-shop-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.goods-verified {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-brand);
+}
+
+/* ---------- Рекламный баннер (макеты 745:157201…752:157399) ---------- */
+/* Размером со стирашку: в сплошной ленте 3:5, в полке — на всю ячейку вместе с местом под подпись */
+.banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 216px;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--c-bg-page);
+  overflow: hidden;
+  text-align: left;
+}
+
+.shelf-mixed .banner {
+  align-self: start;
+  min-height: 0;
+  aspect-ratio: 3 / 5;
+}
+
+.banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.banner-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner-logo {
+  width: 24px;
+  height: 24px;
+}
+
+.banner-title {
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  color: var(--c-bg);
+  /* переносы строк из data/banners.json (\n) — как в макете */
+  white-space: pre-line;
+}
+
+.banner.is-dark .banner-title {
+  color: var(--c-text);
+}
+
+/* банковский баннер: текст 15px, логотип в строку с названием продукта */
+.banner.is-bank .banner-title {
+  font-size: 15px;
+  letter-spacing: -0.24px;
+}
+
+.banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.24px;
+  color: var(--c-bg);
+}
+
+.banner.is-dark .banner-brand {
+  color: var(--c-text);
+}
+
+.banner-ad {
+  position: relative;
+  padding: 1px 4px 2px;
+  border-radius: var(--r-pill);
+  background: rgba(0, 16, 36, 0.1);
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: var(--c-bg);
+}
+
+/* ---------- Оффер без картинки (лента 07, тумблер «Картинки на офферах» выключен) ----------
+   Другой тип карточки, та же разметка offerCard: плиткой становится сама кнопка карточки,
+   обёртки (плитка, шапка, подпись) раскрываются (display: contents), и элементы встают
+   по порядку: логотип → бренд → описание → условия … внизу слева корона и цифра */
+.no-offer-images .ocard {
+  /* 100cqw — ширина карточки: по ней минимальная высота 3:4 */
+  container-type: inline-size;
+}
+
+.no-offer-images .ocard-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: calc(100cqw * 4 / 3);
+  /* справа поле шире (24px): текст не подходит вплотную к краю */
+  padding: var(--sp-3) 24px var(--sp-3) var(--sp-3);
+  background: var(--c-fill);
+}
+
+.is-tinted.no-offer-images .ocard[data-tint] .ocard-main {
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+}
+
+.no-offer-images .ocard-tile,
+.no-offer-images .ocard-head,
+.no-offer-images .ocard-caption {
+  display: contents;
+}
+
+.no-offer-images .ocard-image {
+  display: none;
+}
+
+/* галочка «просмотрено» — в правом нижнем углу логотипа 40px сверху карточки */
+.no-offer-images .ocard-main {
+  position: relative;
+}
+
+.no-offer-images .counted {
+  left: calc(var(--sp-3) + var(--logo-size, 40px) + 2px - 28px);
+  top: calc(var(--sp-3) + var(--logo-size, 40px) + 2px - 28px);
+  bottom: auto;
+}
+
+.no-offer-images .ocard-logo {
+  order: 1;
+  flex: none;
+  width: var(--logo-size, 40px);
+  height: var(--logo-size, 40px);
+}
+
+.no-offer-images .ocard-name {
+  order: 2;
+  max-width: 100%;
+  margin-top: var(--sp-2);
+  /* название бренда — до двух строк, дальше многоточие */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+
+.no-offer-images .ocard-desc {
+  order: 3;
+  margin-top: 2px;
+}
+
+.no-offer-images .ocard-terms {
+  order: 4;
+  margin-top: var(--sp-2);
+  /* эксперимент: срок — в той же строке, что условия: «За одну покупку онлайн ещё 83 дня»;
+     «ещё 83 дня» не разрывается и при нехватке места уходит на следующую строку целиком */
+  display: block;
+}
+
+.no-offer-images .ocard-terms span + span::before {
+  content: ' ещё\00a0';
+}
+
+/* внизу слева — цифра кэшбэка и корона за ней, слово «Кэшбэк» не нужно */
+.no-offer-images .ocard-kind {
+  display: none;
+}
+
+.no-offer-images .ocard-value {
+  order: 6;
+  display: flex;
+  /* корона стоит на базовой линии текста, как буква; между цифрой и короной — 8px */
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  padding-right: 0;
+  color: var(--c-text);
+}
+
+.no-offer-images .ocard-crown {
+  display: flex;
+  /* после цифры, иконка 20px — корона ниже цифр. Сдвиг ставит низ рисунка короны на линию
+     цифр (у иконки под рисунком своё поле; отступ тут не работает, только transform) */
+  order: 1;
+  transform: translateY(5.75px);
+}
+
+.no-offer-images .ocard-crown > *,
+.no-offer-images .ocard-crown svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* лента 07, блок «Карточка товара» в настройке: выключенные строки карточки товара */
+.goods-no-old .goods-old,
+.goods-no-brand .goods-brand,
+.goods-no-desc .goods-desc,
+.goods-no-shop .goods-shop:not(:has(.goods-verified)),
+.goods-no-verified .goods-shop:has(.goods-verified) {
+  display: none;
+}
+
+/* размер логотипа и картинки из настройки ленты 07 (applyCardLook в feedSetup.js) */
+.card-look {
+  --logo-size: var(--logo-pref);
+  --pic-size: var(--pic-pref);
+}
+
+/* узкие экраны (меньше 390px): логотип не больше 44px, картинка не больше 75% плитки */
+@media (max-width: 389px) {
+  .card-look {
+    --logo-size: min(var(--logo-pref), 44px);
+    --pic-size: min(var(--pic-pref), 75%);
+  }
+}
+
+/* название бренда на офферах и промокодах (настройка ленты 07): в одну строку или до двух, дальше многоточие */
+.card-look.name-1 .ocard-name {
+  display: block;
+  white-space: nowrap;
+}
+
+.card-look.name-2 .ocard-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+
+/* Новый вид товаров в 07: возврат вычтен из цены, процент переехал на фото. */
+.goods-price-net, .goods-cashback-percent { display: none; }
+.goods-net-price .has-net-price .goods-price { display: none; }
+.goods-net-price .goods-price-net { display: block; font-size: 15px; line-height: 20px; font-weight: 700; letter-spacing: -.24px; }
+.goods-net-price .goods-cashback-percent { display: block; position: absolute; left: 12px; bottom: 12px; padding: 0 4px 0 5px; border-radius: 8px; background: var(--c-brand); color: var(--c-label); font: 700 20px/24px var(--font-rounded); letter-spacing: -.36px; }
+
+.goods-net-price .goods-price-net > span { font-weight: 400; }
+
+/* Цена до кэшбэка обязательна в новом виде и не зависит от строки старой цены. */
+.goods-price-before { display: none; }
+.goods-net-price .has-net-price .goods-old { display: none; }
+.goods-net-price .goods-price-before { display: block; color: var(--c-text-secondary); font-size: 13px; line-height: 16px; font-weight: 400; letter-spacing: -.08px; text-decoration: none; margin-bottom: -4px; }
+
+/* Избранный товар с выросшим возвратом: чёрный счётчик и цена на розовой подложке. */
+/* Подложка вне раскладки: 6px рамка и ещё 8px воздуха под текстом без сжатия фото. */
+.goods.has-cashback-change { border-radius: var(--r-m); isolation: isolate; }
+.goods.has-cashback-change::before {
+  content: '';
+  position: absolute;
+  inset: -6px -6px -14px;
+  z-index: -1;
+  border: 6px solid color-mix(in srgb, var(--c-red) 10%, white);
+  border-radius: calc(var(--r-m) + 6px);
+  background: color-mix(in srgb, var(--c-red) 10%, white);
+  pointer-events: none;
+}
+.goods-net-price .has-cashback-change .goods-cashback-percent { z-index: 1; white-space: nowrap; }
+.goods-net-price .has-cashback-change .goods-price-before { color: var(--c-text-secondary); }
+.goods-net-price .has-cashback-change .goods-price-before { text-decoration: none; }
+.goods-change-old, .goods-change-arrow, .goods-change-new { display: inline-block; color: var(--c-label); }
+.has-cashback-change .goods-dots > img { display: block; }
+
+.goods-cover .goods-pic > img { object-fit: cover; }
+
+/* Старый сниппет: рост возврата показываем снижением итоговой цены. */
+.goods-change-before, .goods-change-caption { display: none; }
+.has-cashback-change .goods-price > span:not(.gcard-badge) { white-space: nowrap; }
+.has-cashback-change .goods-change-before { display: block; width: 100%; color: var(--c-text-secondary); font-size: 13px; line-height: 16px; font-weight: 400; }
+.has-cashback-change .goods-old { display: none; }
+.has-cashback-change .goods-change-caption { display: block; font-size: 13px; line-height: 16px; font-weight: 400; }
+.goods-price-arrow { display: inline-block; }
+.has-cashback-change[data-change-state="pending"] .goods-price-arrow { visibility: hidden; }
+.goods-net-price .has-cashback-change .goods-change-caption { display: none; }
+
+.goods-change-details { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 16px; letter-spacing: -.08px; }
+.goods-change-title { font-weight: 600; }
+.goods-change-purchase { color: var(--c-text-secondary); }
+.goods-change-purchase b { font-weight: 400; color: inherit; }
+.goods-net-price .has-cashback-change .goods-price-before,
+.goods-net-price .has-cashback-change .goods-cashback-percent { display: none; }
+
+/* У изменившегося товара крупно показываем сумму к оплате. */
+.has-cashback-change .goods-price-net > span { display: none; }
+
+/* Цвет отмечает только ту выгоду, которая изменилась. */
+
+
+/* Кэшбэк на фото, зачёркнутая цена рядом с текущей. */
+.goods .goods-pic > .gcard-badge { position: absolute; left: 12px; bottom: 12px; z-index: 1; font-size: 13px; line-height: normal; height: 20px; min-height: 20px; padding: 0 6px 0 4px; gap: 2px; }
+.goods .goods-price .goods-old { margin: 0; font-size: 13px; line-height: 16px; font-weight: 400; }
+.goods-net-price .goods .goods-cashback-percent { display: none; }
+
+.goods .goods-pic > .gcard-badge > .ico { width: 12px !important; height: 12px !important; }
+
+.goods .goods-price { align-items: baseline; }
+
+.goods.has-cashback-change .goods-price .goods-old:not([hidden]) { display: inline; }
+.goods-change-summary { font-size: 13px; line-height: 16px; letter-spacing: -.08px; }
+
+.goods-cashback-up { font-size: 13px; line-height: 1; }
+.has-cashback-change[data-change-state="pending"] .goods-cashback-up { display: none; }
+
+.goods-change-summaries { display: flex; flex-direction: column; gap: 0; }
+
+.no-view-marks .ocard .counted { display: none; }
+
+.hide-offer-picture .ocard-image { visibility: hidden; }
+
+.ocard-tile.has-offer-video {
+  isolation: isolate;
+}
+
+.ocard .ocard-video {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-position: center;
+}
+
+.has-offer-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #fff8, transparent 56%);
+  pointer-events: none;
+}
+
+.has-offer-video .ocard-head,
+.has-offer-video .ocard-logo {
+  z-index: 2;
+}
