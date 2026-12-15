@@ -121,97 +121,71 @@
 }
 
 .ov-city {
-  display: grid;
-  grid-template-columns: 1.22fr 1fr;
-  grid-template-rows: repeat(3, 1fr);
-  gap: 8px;
-  height: 308px;
-  padding: 8px;
+  position: relative;
+  height: 392px;
   border-radius: 24px;
-  background: #e7e4df;
+  overflow: hidden;
+  background: #e4dfd6;
   box-shadow: var(--shadow-card);
 }
 
-.ov-block .ov-city {
-  height: 360px;
-}
-
-.ov-plot {
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  color: #333;
-  text-align: left;
-}
-
-.ov-plot.is-grocery {
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  border-radius: 22px;
-  background: #d9f0dc;
-}
-
-.ov-plot.is-food { grid-column: 2; grid-row: 1; border-radius: 22px; background: #ffe6cf; }
-.ov-plot.is-health { grid-column: 2; grid-row: 2; border-radius: 22px; background: #e4eef3; }
-.ov-plot.is-fun { grid-column: 2; grid-row: 3; border-radius: 22px; background: #fde4ee; }
-
-.ov-plot svg {
+.ov-city svg {
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
 }
 
-.ov-plot.is-grocery svg {
-  height: 78%;
+.ov-hit {
+  fill: transparent;
+  cursor: pointer;
 }
 
-.ov-plot:not(.is-grocery) svg {
+.ov-city.is-filtered .piece.is-dim,
+.ov-city.is-filtered .zone-ground.is-dim {
+  opacity: 0.38;
+  filter: grayscale(0.72);
+}
+
+.ov-city-label {
   position: absolute;
-  top: 8px;
-  right: 4px;
-  bottom: 8px;
-  width: 46%;
-  height: auto;
-}
-
-.ov-city.is-filtered .ov-plot.is-dim {
-  filter: saturate(0.15) brightness(1.06);
-  opacity: 0.5;
-}
-
-.ov-city.is-filtered .ov-plot.is-on {
-  box-shadow: inset 0 0 0 2px #333;
-}
-
-.ov-plot-label {
-  position: absolute;
-  z-index: 1;
-  left: 10px;
-  bottom: 10px;
-  max-width: calc(100% - 20px);
-  padding: 6px 8px;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 8px 6px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(0, 16, 36, 0.14);
   text-align: left;
-  pointer-events: none;
 }
 
-.ov-plot:not(.is-grocery) .ov-plot-label {
-  top: 50%;
-  bottom: auto;
-  left: 12px;
-  transform: translateY(-50%);
-  max-width: none;
-  padding: 0;
-  background: transparent;
-}
-
-.ov-plot-label b {
+.ov-city-label b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.08px;
 }
 
-.ov-plot-label b,
+.ov-city-label i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ov-city.is-filtered .ov-city-label.is-dim {
+  opacity: 0.55;
+}
+
+.ov-city.is-filtered .ov-city-label.is-on {
+  box-shadow: 0 0 0 2px #333, 0 4px 14px rgba(0, 16, 36, 0.14);
+}
+
 .ov-store b,
 .ov-place b,
 .ov-plan b {
@@ -221,7 +195,7 @@
   letter-spacing: -0.08px;
 }
 
-.ov-plot-label small,
+.ov-city-label small,
 .ov-store small,
 .ov-place small,
 .ov-plan small {
