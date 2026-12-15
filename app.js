@@ -219,14 +219,18 @@ function cityMap(active) {
     return "fun";
   };
   function windows(x, y, w, d, h) {
-    const count = Math.max(2, Math.round(w / 8));
-    const z0 = h * 0.46;
-    const z1 = Math.min(h * 0.78, z0 + 2.6);
+    const cols = Math.max(2, Math.round(w / 7));
+    const rows = h > 8 ? 2 : 1;
     let svg = "";
-    for (let i = 0; i < count; i += 1) {
-      const x0 = x + w * (i + 0.55) / (count + 0.4) - 1.1;
-      const face = [P(x0, y + d + 0.15, z0), P(x0 + 2.1, y + d + 0.15, z0), P(x0 + 2.1, y + d + 0.15, z1), P(x0, y + d + 0.15, z1)];
-      svg += `<polygon points="${poly(face)}" fill="rgba(255,255,255,.78)"/>`;
+    for (let row = 0; row < rows; row += 1) {
+      const z0 = h * (0.34 + row * 0.28);
+      const z1 = z0 + Math.min(2.2, h * 0.2);
+      for (let i = 0; i < cols; i += 1) {
+        const x0 = x + w * (i + 0.7) / (cols + 0.5) - 1;
+        const glass = [P(x0, y + d + 0.2, z0), P(x0 + 2.3, y + d + 0.2, z0), P(x0 + 2.3, y + d + 0.2, z1), P(x0, y + d + 0.2, z1)];
+        const shine = [P(x0 + 0.25, y + d + 0.28, z1 - 0.35), P(x0 + 1.15, y + d + 0.28, z1 - 0.35), P(x0 + 1.15, y + d + 0.28, z0 + (z1 - z0) * 0.45), P(x0 + 0.25, y + d + 0.28, z0 + (z1 - z0) * 0.45)];
+        svg += `<polygon points="${poly(glass)}" fill="#c5e8f6"/><polygon points="${poly(shine)}" fill="rgba(255,255,255,.8)"/>`;
+      }
     }
     return svg;
   }
@@ -235,7 +239,13 @@ function cityMap(active) {
     const south = [P(x, y + d, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x, y + d, h)];
     const west = [P(x, y, 0), P(x, y + d, 0), P(x, y + d, h), P(x, y, h)];
     const [sx, sy] = P(x + w / 2, y + d / 2, 0);
-    return `<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1.1).toFixed(1)}" rx="${(Math.max(w, d) * 0.46).toFixed(1)}" ry="1.7" fill="rgba(0,16,36,.08)"/><polygon points="${poly(west)}" fill="${side}"/><polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(top)}" fill="${roof}"/>${windows(x, y, w, d, h)}${extra}`;
+    const [hx, hy] = P(x + w * 0.34, y + d * 0.3, h + 0.2);
+    const doorW = Math.min(3.4, w * 0.24);
+    const doorX = x + w * 0.5 - doorW / 2;
+    const door = [P(doorX, y + d + 0.25, 0), P(doorX + doorW, y + d + 0.25, 0), P(doorX + doorW, y + d + 0.25, h * 0.4), P(doorX, y + d + 0.25, h * 0.4)];
+    const [kx, ky] = P(doorX + doorW * 0.78, y + d + 0.35, h * 0.18);
+    const front = h >= 4 ? `${windows(x, y, w, d, h)}<polygon points="${poly(door)}" fill="#6d6258"/><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="0.45" fill="#ffdd2d"/>` : "";
+    return `<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1.6).toFixed(1)}" rx="${(Math.max(w, d) * 0.55).toFixed(1)}" ry="2.3" fill="rgba(0,16,36,.12)"/><polygon points="${poly(west)}" fill="${side}"/><polygon points="${poly(west)}" fill="url(#ov-shade)"/><polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(south)}" fill="url(#ov-light)"/><polygon points="${poly(top)}" fill="${roof}"/><polygon points="${poly(top)}" fill="url(#ov-light)"/><ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="${(w * 0.22).toFixed(1)}" ry="1.5" fill="rgba(255,255,255,.42)"/>${front}${extra}`;
   }
   function awning(x, y, w, d, h) {
     const z = h * 0.48;
@@ -258,25 +268,43 @@ function cityMap(active) {
   }
   function treeSvg(x, y) {
     const [cx, cy] = P(x, y, 0);
-    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.1" ry="1.35" fill="rgba(0,16,36,.08)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 4.2).toFixed(1)}" r="4.1" fill="#74bf62"/><circle cx="${(cx - 1.5).toFixed(1)}" cy="${(cy - 5.8).toFixed(1)}" r="2.3" fill="#b7e4a6"/>`;
+    const crown = cy - 5.2;
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 0.6).toFixed(1)}" rx="4.2" ry="1.6" fill="rgba(0,16,36,.13)"/><rect x="${(cx - 0.7).toFixed(1)}" y="${(crown + 2.4).toFixed(1)}" width="1.4" height="4.2" rx="0.6" fill="#c9854a"/><circle cx="${(cx - 1.8).toFixed(1)}" cy="${(crown + 1.2).toFixed(1)}" r="3.3" fill="#5eaf52"/><circle cx="${(cx + 1.9).toFixed(1)}" cy="${(crown + 0.6).toFixed(1)}" r="3.1" fill="#6fbe60"/><circle cx="${cx.toFixed(1)}" cy="${(crown - 1.1).toFixed(1)}" r="3.5" fill="#8ed17a"/><circle cx="${(cx - 1.1).toFixed(1)}" cy="${(crown - 2.2).toFixed(1)}" r="1.5" fill="rgba(255,255,255,.55)"/>`;
   }
   function umbrella(x, y, color) {
     const [cx, cy] = P(x, y, 0);
-    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.4" ry="1.4" fill="rgba(0,16,36,.1)"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy - 7.4).toFixed(1)}" stroke="#8d5a38" stroke-width="0.9"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 7.6).toFixed(1)}" rx="5.6" ry="2.5" fill="${color}"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 8.5).toFixed(1)}" rx="2.2" ry="1" fill="rgba(255,255,255,.4)"/>`;
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="4.2" ry="1.6" fill="rgba(0,16,36,.12)"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy - 8).toFixed(1)}" stroke="#a56b42" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 8.1).toFixed(1)}" rx="6.4" ry="2.8" fill="${color}"/><ellipse cx="${(cx - 1.4).toFixed(1)}" cy="${(cy - 9).toFixed(1)}" rx="2.4" ry="1.1" fill="rgba(255,255,255,.45)"/>`;
+  }
+  function lampSvg(x, y) {
+    const [bx, by] = P(x, y, 0);
+    const [tx, ty] = P(x, y, 8.2);
+    return `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#d5dbe2" stroke-width="1.15" stroke-linecap="round"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="rgba(255,221,45,.28)"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.15" fill="#ffdd2d"/><circle cx="${(tx - 0.6).toFixed(1)}" cy="${(ty - 0.7).toFixed(1)}" r="0.7" fill="#fff"/>`;
+  }
+  function carSvg(x, y, color) {
+    const [cx, cy] = P(x, y, 1.1);
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 2.4).toFixed(1)}" rx="6.4" ry="1.8" fill="rgba(0,16,36,.14)"/><rect x="${(cx - 6.2).toFixed(1)}" y="${(cy - 3.6).toFixed(1)}" width="12.4" height="6.4" rx="2.6" fill="${color}"/><rect x="${(cx - 2.4).toFixed(1)}" y="${(cy - 2.7).toFixed(1)}" width="5.4" height="3.1" rx="1.1" fill="rgba(255,255,255,.78)"/><circle cx="${(cx - 3.4).toFixed(1)}" cy="${(cy + 2.2).toFixed(1)}" r="1.35" fill="#333"/><circle cx="${(cx + 3.4).toFixed(1)}" cy="${(cy + 2.2).toFixed(1)}" r="1.35" fill="#333"/>`;
+  }
+  function cupSvg(x, y) {
+    const [cx, cy] = P(x, y, 0);
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${(cy + 1.5).toFixed(1)}" rx="2.2" ry="0.8" fill="rgba(0,16,36,.12)"/><rect x="${(cx - 1.5).toFixed(1)}" y="${(cy - 3.2).toFixed(1)}" width="3" height="4.2" rx="1" fill="#fff"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 3.1).toFixed(1)}" rx="1.5" ry="0.7" fill="#6b3a22"/><ellipse cx="${(cx - 0.4).toFixed(1)}" cy="${(cy - 3.4).toFixed(1)}" rx="0.55" ry="0.28" fill="rgba(255,255,255,.7)"/>`;
+  }
+  function balloonSvg(x, y, color) {
+    const [cx, cy] = P(x, y, 0);
+    return `<path d="M${cx.toFixed(1)} ${(cy - 1).toFixed(1)} q1.2 3 0 6" fill="none" stroke="#9299a2" stroke-width="0.45"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 4.6).toFixed(1)}" rx="2.3" ry="2.9" fill="${color}"/><ellipse cx="${(cx - 0.7).toFixed(1)}" cy="${(cy - 5.6).toFixed(1)}" rx="0.7" ry="1" fill="rgba(255,255,255,.55)"/>`;
   }
   function wheelSvg(x, y) {
     const [bx, by] = P(x, y, 0);
-    const r = 13.5;
-    const hy = by - r - 3.2;
+    const r = 12.4;
+    const hy = by - r - 4;
     let spokes = "";
     for (let i = 0; i < 8; i += 1) {
       const a = (Math.PI * 2 * i) / 8 - Math.PI / 2;
-      const gx = bx + Math.cos(a) * r;
-      const gy = hy + Math.sin(a) * r * 0.42;
-      spokes += `<line x1="${bx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="#f4f7fb" stroke-width="0.7"/>`;
-      spokes += `<rect x="${(gx - 1.5).toFixed(1)}" y="${(gy + 0.4).toFixed(1)}" width="3" height="2.4" rx="0.6" fill="${i % 2 ? "#ffdd2d" : "#fff"}" stroke="#e25590" stroke-width="0.4"/>`;
+      const gx = bx + Math.cos(a) * (r - 1.2);
+      const gy = hy + Math.sin(a) * (r - 1.2) * 0.46;
+      spokes += `<line x1="${bx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="rgba(255,255,255,.85)" stroke-width="0.9"/>`;
+      spokes += `<rect x="${(gx - 1.7).toFixed(1)}" y="${(gy + 0.2).toFixed(1)}" width="3.5" height="3" rx="1.1" fill="${i % 2 ? "#ffdd2d" : "#fff"}" stroke="#e25590" stroke-width="0.45"/>`;
     }
-    return `<polygon points="${bx - 7},${by} ${bx - 1.2},${hy + 1} ${bx + 1.2},${hy + 1} ${bx - 3.2},${by}" fill="#d7dde4"/><polygon points="${bx + 7},${by} ${bx + 1.2},${hy + 1} ${bx - 1.2},${hy + 1} ${bx + 3.2},${by}" fill="#c5ced6"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${r}" fill="none" stroke="#f7f9fb" stroke-width="2.3"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(r - 1.6).toFixed(1)}" fill="none" stroke="#e25590" stroke-width="1.3"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.1" fill="#ffdd2d"/>${spokes}<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="8" ry="2.2" fill="#e7edf2"/>`;
+    return `<ellipse cx="${bx.toFixed(1)}" cy="${(by + 1.2).toFixed(1)}" rx="9" ry="2.4" fill="rgba(0,16,36,.12)"/><polygon points="${(bx - 6).toFixed(1)},${by.toFixed(1)} ${(bx - 1.4).toFixed(1)},${(hy + 2).toFixed(1)} ${(bx + 1.4).toFixed(1)},${(hy + 2).toFixed(1)} ${(bx - 2.6).toFixed(1)},${by.toFixed(1)}" fill="#e7edf2"/><polygon points="${(bx + 6.4).toFixed(1)},${by.toFixed(1)} ${(bx + 1.4).toFixed(1)},${(hy + 2).toFixed(1)} ${(bx - 1.4).toFixed(1)},${(hy + 2).toFixed(1)} ${(bx + 2.8).toFixed(1)},${by.toFixed(1)}" fill="#d5dee6"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(r + 1.3).toFixed(1)}" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${r}" fill="rgba(226,85,144,.12)" stroke="#e25590" stroke-width="2"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.5" fill="#ffdd2d"/><circle cx="${(bx - 0.7).toFixed(1)}" cy="${(hy - 0.8).toFixed(1)}" r="0.7" fill="#fff"/>${spokes}`;
   }
   const pieces = [];
   const push = (zone, x, y, svg) => pieces.push({ zone, key: depth(x, y), svg });
@@ -303,16 +331,29 @@ function cityMap(active) {
   push("food", 176, 40, umbrella(174, 38, "#ffdd2d"));
   const pharm = { x: 146, y: 84, w: 22, d: 16, h: 10 };
   push("health", pharm.x + pharm.w, pharm.y + pharm.d, buildingSvg(pharm.x, pharm.y, pharm.w, pharm.d, pharm.h, "#f8fbfc", "#d7e5ec", "#f4fbfb", crossBadge(pharm.x + pharm.w / 2, pharm.y + pharm.d / 2, pharm.h + 0.3, 3.4)));
-  push("fun", 168, 162, buildingSvg(146, 150, 18, 11, 4.4, "#fff", "#f6d7e4", "#eea4c4"));
+  push("fun", 168, 162, buildingSvg(146, 150, 18, 11, 4.4, "#fff", "#f6d7e4", "#eea4c4", [0, 1, 2, 3, 4].map((i) => {
+    const [mx, my] = P(146 + 18 * (i + 0.5) / 5, 161.2, 5);
+    return `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="0.85" fill="#ffdd2d"/><circle cx="${(mx - 0.25).toFixed(1)}" cy="${(my - 0.3).toFixed(1)}" r="0.28" fill="#fff"/>`;
+  }).join("")));
   push("fun", 160, 174, wheelSvg(146, 166));
-  [[92, 138], [100, 150], [94, 162], [108, 146], [108, 22], [168, 14], [156, 118], [164, 192]].forEach(([x, y]) => {
+  [[92, 136], [104, 148], [96, 160], [110, 142], [108, 20], [166, 12], [158, 116], [162, 190], [90, 96]].forEach(([x, y]) => {
     push(zoneAt(x, y), x, y, treeSvg(x, y));
   });
-  const [dotX, dotY] = P(98, 154, 0);
-  push("grocery", 98, 154, `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.2" fill="rgba(255,221,45,.4)"/><circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.5" fill="#ffdd2d" stroke="#fff" stroke-width="1"/>`);
-  [[126, 18, "#ffdd2d"], [127, 48, "#fff"], [125, 96, "#e85d4c"], [128, 122, "#5b8def"], [126, 168, "#fff"], [150, 66, "#ffdd2d"], [168, 68, "#fff"], [152, 136, "#e85d4c"]].forEach(([x, y, color]) => {
-    push("road", x, y, slab(x, y, 4.6, 2.2, color, 0.5));
+  [[114.5, 24], [114.5, 78], [114.5, 128], [141.5, 20], [141.5, 100], [141.5, 158]].forEach(([x, y]) => push("road", x, y, lampSvg(x, y)));
+  [[124, 22, "#ffdd2d"], [125, 100, "#e85d4c"], [127, 158, "#5b8def"], [170, 66, "#ffdd2d"]].forEach(([x, y, color]) => {
+    push("road", x, y, carSvg(x, y, color));
   });
+  push("food", 170, 48, cupSvg(168, 48));
+  push("food", 178, 42, cupSvg(176, 40));
+  push("grocery", 100, 98, carSvg(98, 96, "#ffdd2d"));
+  [[96, 132, "#ff8fb8"], [102, 136, "#ffdd2d"], [108, 132, "#fff"], [94, 142, "#ffb020"], [110, 154, "#ff8fb8"]].forEach(([x, y, color]) => {
+    const [cx, cy] = P(x, y, 0.4);
+    push("grocery", x, y, `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.15" fill="${color}"/><circle cx="${(cx - 0.3).toFixed(1)}" cy="${(cy - 0.35).toFixed(1)}" r="0.35" fill="rgba(255,255,255,.7)"/>`);
+  });
+  push("fun", 154, 176, balloonSvg(150, 176, "#ffdd2d"));
+  push("fun", 158, 180, balloonSvg(156, 180, "#e25590"));
+  const [dotX, dotY] = P(100, 156, 0);
+  push("grocery", 100, 156, `<circle cx="${dotX.toFixed(1)}" cy="${(dotY + 0.4).toFixed(1)}" r="4.6" fill="rgba(255,221,45,.35)"/><circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.7" fill="#ffdd2d" stroke="#fff" stroke-width="1.2"/><circle cx="${(dotX - 0.7).toFixed(1)}" cy="${(dotY - 0.8).toFixed(1)}" r="0.7" fill="#fff"/>`);
   pieces.sort((a, b) => a.key - b.key);
 
   const grounds = {
@@ -326,6 +367,8 @@ function cityMap(active) {
     return `<g class="zone-ground${dim ? " is-dim" : ""}">${parts.join("")}</g>`;
   }).join("");
   const roadSvg = [
+    slab(114, 0, 4, 210, "#d7e0d4", 0.08),
+    slab(140, 0, 4.5, 210, "#d7e0d4", 0.08),
     slab(118, 0, 22, 210, "#b4c0cb", 0.16),
     slab(120.4, 0, 17.2, 210, "#e5ebf1", 0.32),
     slab(140, 60, 90, 16, "#b4c0cb", 0.16),
@@ -364,7 +407,8 @@ function cityMap(active) {
     const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
     return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" style="left:${left}%;top:${top}%" ${action} aria-pressed="${on}"><b><i style="background:${palette[id].dot}"></i>${title}</b><small>${sub}</small></button>`;
   }).join("");
-  return `<div class="ov-city${filtering ? " is-filtered" : ""}"><svg viewBox="${view.x0.toFixed(1)} ${view.y0.toFixed(1)} ${view.vw.toFixed(1)} ${view.vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Мини-город с зонами кэшбэка"><rect x="${view.x0.toFixed(1)}" y="${view.y0.toFixed(1)}" width="${view.vw.toFixed(1)}" height="${view.vh.toFixed(1)}" fill="#e4dfd6"/>${ground}${roadSvg.join("")}${body}${hits}</svg>${labels}</div>`;
+  const defs = `<defs><linearGradient id="ov-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001024" stop-opacity="0.14"/></linearGradient><linearGradient id="ov-shade" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#001024" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient></defs>`;
+  return `<div class="ov-city${filtering ? " is-filtered" : ""}"><svg viewBox="${view.x0.toFixed(1)} ${view.y0.toFixed(1)} ${view.vw.toFixed(1)} ${view.vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Мини-город с зонами кэшбэка">${defs}<rect x="${view.x0.toFixed(1)}" y="${view.y0.toFixed(1)}" width="${view.vw.toFixed(1)}" height="${view.vh.toFixed(1)}" fill="#efe8df"/>${ground}${roadSvg.join("")}${body}${hits}</svg>${labels}</div>`;
 }
 
 function pointsWord(n) {
