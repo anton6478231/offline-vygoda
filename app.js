@@ -187,165 +187,182 @@ function page(inner) {
   return `<main class="page main has-appbar is-front"><div class="main-inner">${inner}</div></main>`;
 }
 
+function goodsWord(n) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return "товар";
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "товара";
+  return "товаров";
+}
+
 function cityMap(active) {
   const filtering = active && active !== "all";
-  const rot = -0.2;
-  const tilt = 0.52;
+  const rot = -0.11;
+  const tilt = 0.56;
   const c = Math.cos(rot);
   const s = Math.sin(rot);
   const P = (x, y, z = 0) => [x * c - y * s, (x * s + y * c) * tilt - z];
   const poly = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const rnd = (x, y) => {
-    const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-    return n - Math.floor(n);
-  };
   const slab = (x, y, w, d, fill, z = 0) => `<polygon points="${poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)])}" fill="${fill}"/>`;
   const depth = (x, y) => x * s + y * c;
-  const view = { x0: 123.11, y0: -18.17, vw: 122.49, vh: 134.13 };
+  const view = { x0: 91.5, y0: -5.06, vw: 93.63, vh: 109.85 };
   const palette = {
-    grocery: { wall: "#f6f3ee", side: "#e3dcd2", tint: "#cfead4", dot: "#3cba6a" },
-    food: { wall: "#f8f2eb", side: "#ead9c8", tint: "#ffd7b0", dot: "#f08a3c" },
-    health: { wall: "#f4f7f9", side: "#d5e1e8", tint: "#d0e4f2", dot: "#5f9eb4" },
-    fun: { wall: "#f8f2f5", side: "#ead7e0", tint: "#f7c9dc", dot: "#e06a9a" },
+    grocery: { wall: "#f7f4ef", side: "#e4ddd2", tint: "#b7e4c0", dot: "#3cba6a" },
+    food: { wall: "#fbf3ea", side: "#edd9c4", tint: "#ffc999", dot: "#f08a3c" },
+    health: { wall: "#f7fbfc", side: "#d5e4ec", tint: "#c5e0f4", dot: "#3d9aaa" },
+    fun: { wall: "#fbf3f6", side: "#f0d5e0", tint: "#f7b4ce", dot: "#e25590" },
   };
-  const roads = [[150, 0, 22, 270], [172, 70, 160, 16], [172, 150, 160, 16], [0, 100, 150, 16]];
-  const holes = [
-    { x: 48, y: 156, w: 46, d: 38 },
-    { x: 18, y: 14, w: 34, d: 28 },
-    { x: 196, y: 10, w: 40, d: 28 },
-    { x: 204, y: 98, w: 34, d: 24 },
-    { x: 190, y: 178, w: 50, d: 24 },
-    { x: 36, y: 128, w: 48, d: 22 },
-    { x: 188, y: 114, w: 30, d: 18 },
-    { x: 188, y: 174, w: 52, d: 18 },
-    { x: 248, y: 186, w: 14, d: 14 },
-  ];
-  const overlaps = (x, y, w, d, list) => list.some((h) => x < h.x + h.w && x + w > h.x && y < h.y + h.d && y + d > h.y);
   const zoneAt = (x, y) => {
-    if (x < 150) return "grocery";
-    if (y < 70) return "food";
-    if (y < 150) return "health";
+    if (x < 118) return "grocery";
+    if (y < 60) return "food";
+    if (y < 130) return "health";
     return "fun";
   };
-  const roofOf = (zone, n) => {
-    if (zone === "grocery") return n > 0.7 ? "#c6e2c4" : "#e6dfd6";
-    if (zone === "food") return n > 0.28 ? "#f0c09a" : "#e8d0b8";
-    if (zone === "health") return n > 0.42 ? "#c9d8e4" : "#e3ddd4";
-    return n > 0.3 ? "#f0c4d6" : "#e8d4dc";
-  };
-  function buildingSvg(x, y, w, d, h, wall, side, roof, mark) {
+  function windows(x, y, w, d, h) {
+    const count = Math.max(2, Math.round(w / 8));
+    const z0 = h * 0.46;
+    const z1 = Math.min(h * 0.78, z0 + 2.6);
+    let svg = "";
+    for (let i = 0; i < count; i += 1) {
+      const x0 = x + w * (i + 0.55) / (count + 0.4) - 1.1;
+      const face = [P(x0, y + d + 0.15, z0), P(x0 + 2.1, y + d + 0.15, z0), P(x0 + 2.1, y + d + 0.15, z1), P(x0, y + d + 0.15, z1)];
+      svg += `<polygon points="${poly(face)}" fill="rgba(255,255,255,.78)"/>`;
+    }
+    return svg;
+  }
+  function buildingSvg(x, y, w, d, h, wall, side, roof, extra = "") {
     const top = [P(x, y, h), P(x + w, y, h), P(x + w, y + d, h), P(x, y + d, h)];
     const south = [P(x, y + d, 0), P(x + w, y + d, 0), P(x + w, y + d, h), P(x, y + d, h)];
     const west = [P(x, y, 0), P(x, y + d, 0), P(x, y + d, h), P(x, y, h)];
     const [sx, sy] = P(x + w / 2, y + d / 2, 0);
-    let extra = "";
-    if (mark === "plus") {
-      const [cx, cy] = P(x + w / 2, y + d / 2, h + 0.2);
-      extra = `<path d="M${(cx - 3.1).toFixed(1)} ${cy.toFixed(1)} h6.2 M${cx.toFixed(1)} ${(cy - 3.1).toFixed(1)} v6.2" stroke="#1f8f86" stroke-width="1.7" stroke-linecap="round"/>`;
+    return `<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1.1).toFixed(1)}" rx="${(Math.max(w, d) * 0.46).toFixed(1)}" ry="1.7" fill="rgba(0,16,36,.08)"/><polygon points="${poly(west)}" fill="${side}"/><polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(top)}" fill="${roof}"/>${windows(x, y, w, d, h)}${extra}`;
+  }
+  function awning(x, y, w, d, h) {
+    const z = h * 0.48;
+    let svg = "";
+    for (let i = 0; i < 6; i += 1) {
+      const x0 = x + (w * i) / 6;
+      const x1 = x + (w * (i + 1)) / 6;
+      const color = i % 2 ? "#fff7f0" : "#f08a3c";
+      svg += `<polygon points="${poly([P(x0, y + d, z), P(x1, y + d, z), P(x1, y + d + 3.4, z - 1.3), P(x0, y + d + 3.4, z - 1.3)])}" fill="${color}"/>`;
     }
-    return `<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1.2).toFixed(1)}" rx="${(Math.max(w, d) * 0.42).toFixed(1)}" ry="1.8" fill="rgba(0,16,36,.07)"/><polygon points="${poly(west)}" fill="${side}"/><polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(top)}" fill="${roof}"/>${extra}`;
+    return svg;
+  }
+  function crossMark(x, y, z, size, color) {
+    const [cx, cy] = P(x, y, z);
+    return `<path d="M${(cx - size).toFixed(1)} ${cy.toFixed(1)} h${(size * 2).toFixed(1)} M${cx.toFixed(1)} ${(cy - size).toFixed(1)} v${(size * 2).toFixed(1)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  function crossBadge(x, y, z, size) {
+    const [cx, cy] = P(x, y, z);
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(size + 2).toFixed(1)}" fill="#fff"/>${crossMark(x, y, z, size, "#149a8c")}`;
   }
   function treeSvg(x, y) {
     const [cx, cy] = P(x, y, 0);
-    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="2.6" ry="1.15" fill="rgba(0,16,36,.08)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 3.4).toFixed(1)}" r="3.15" fill="#7cbe68"/><circle cx="${(cx - 1.2).toFixed(1)}" cy="${(cy - 4.6).toFixed(1)}" r="1.85" fill="#b6e3a4"/>`;
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.1" ry="1.35" fill="rgba(0,16,36,.08)"/><circle cx="${cx.toFixed(1)}" cy="${(cy - 4.2).toFixed(1)}" r="4.1" fill="#74bf62"/><circle cx="${(cx - 1.5).toFixed(1)}" cy="${(cy - 5.8).toFixed(1)}" r="2.3" fill="#b7e4a6"/>`;
+  }
+  function umbrella(x, y, color) {
+    const [cx, cy] = P(x, y, 0);
+    return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3.4" ry="1.4" fill="rgba(0,16,36,.1)"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy - 7.4).toFixed(1)}" stroke="#8d5a38" stroke-width="0.9"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 7.6).toFixed(1)}" rx="5.6" ry="2.5" fill="${color}"/><ellipse cx="${cx.toFixed(1)}" cy="${(cy - 8.5).toFixed(1)}" rx="2.2" ry="1" fill="rgba(255,255,255,.4)"/>`;
+  }
+  function wheelSvg(x, y) {
+    const [bx, by] = P(x, y, 0);
+    const r = 13.5;
+    const hy = by - r - 3.2;
+    let spokes = "";
+    for (let i = 0; i < 8; i += 1) {
+      const a = (Math.PI * 2 * i) / 8 - Math.PI / 2;
+      const gx = bx + Math.cos(a) * r;
+      const gy = hy + Math.sin(a) * r * 0.42;
+      spokes += `<line x1="${bx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="#f4f7fb" stroke-width="0.7"/>`;
+      spokes += `<rect x="${(gx - 1.5).toFixed(1)}" y="${(gy + 0.4).toFixed(1)}" width="3" height="2.4" rx="0.6" fill="${i % 2 ? "#ffdd2d" : "#fff"}" stroke="#e25590" stroke-width="0.4"/>`;
+    }
+    return `<polygon points="${bx - 7},${by} ${bx - 1.2},${hy + 1} ${bx + 1.2},${hy + 1} ${bx - 3.2},${by}" fill="#d7dde4"/><polygon points="${bx + 7},${by} ${bx + 1.2},${hy + 1} ${bx - 1.2},${hy + 1} ${bx + 3.2},${by}" fill="#c5ced6"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${r}" fill="none" stroke="#f7f9fb" stroke-width="2.3"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(r - 1.6).toFixed(1)}" fill="none" stroke="#e25590" stroke-width="1.3"/><circle cx="${bx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.1" fill="#ffdd2d"/>${spokes}<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="8" ry="2.2" fill="#e7edf2"/>`;
   }
   const pieces = [];
   const push = (zone, x, y, svg) => pieces.push({ zone, key: depth(x, y), svg });
-  for (let y = 6; y < 250; y += 20) {
-    for (let x = 6; x < 320;) {
-      const n = rnd(x, y);
-      const bw = n > 0.72 ? 32 : 18;
-      const bd = 14;
-      if (overlaps(x, y, bw, bd, roads) || overlaps(x, y, bw, bd, holes) || x + bw > 324) {
-        x += 20;
-        continue;
-      }
-      const zone = zoneAt(x + bw / 2, y + bd / 2);
-      const look = palette[zone];
-      const h = n > 0.92 ? 8.5 + n * 3 : 3.1 + n * 3.4;
-      push(zone, x + bw, y + bd, buildingSvg(x, y, bw, bd, h, look.wall, look.side, roofOf(zone, n)));
-      x += bw + 2.4;
-    }
-  }
-  push("grocery", 84, 150, buildingSvg(36, 128, 48, 22, 4.2, "#f7f4ef", "#e4ddd4", "#6fbf86"));
-  push("health", 218, 132, buildingSvg(188, 114, 30, 18, 7.2, "#f7fafb", "#d5e2ea", "#b7d0de", "plus"));
-  push("fun", 240, 192, buildingSvg(188, 174, 52, 18, 4.4, "#fff", "#f4d5e2", "#eea8c6"));
-  push("fun", 262, 200, buildingSvg(248, 186, 12, 12, 14, "#fff8e8", "#f3e2b0", "#ffdd2d"));
-  const trees = [
-    [60, 168], [78, 182], [70, 194],
-    [28, 24], [42, 34],
-    [208, 20], [224, 30],
-    [214, 108],
-    [204, 190], [228, 200],
-  ];
-  for (let y = 28; y < 250; y += 36) trees.push([143, y], [180, y]);
-  trees.forEach(([x, y]) => {
-    if (overlaps(x - 2, y - 2, 4, 4, roads)) return;
+  const look = (id) => palette[id];
+  [
+    ["grocery", 88, 16, 20, 13, 9, "#d7edcf"],
+    ["grocery", 92, 44, 18, 12, 8, "#c6e3bf"],
+    ["grocery", 90, 108, 22, 13, 8, "#d5ebcc"],
+    ["grocery", 102, 156, 14, 12, 6.5, "#cfe6c8"],
+    ["food", 146, 6, 16, 12, 7, "#f3c09a"],
+    ["food", 164, 24, 12, 11, 6, "#e8b88a"],
+    ["health", 150, 108, 16, 12, 7, "#d5e4ee"],
+    ["fun", 148, 184, 16, 12, 6, "#f3c4d6"],
+  ].forEach(([zone, x, y, w, d, h, roof]) => {
+    push(zone, x + w, y + d, buildingSvg(x, y, w, d, h, look(zone).wall, look(zone).side, roof));
+  });
+  push("grocery", 114, 90, buildingSvg(90, 70, 24, 16, 5.2, "#f7f4ef", "#e3ddd2", "#4cbf78"));
+  push("grocery", 104, 92, buildingSvg(96, 88, 4.2, 2.6, 1.5, "#d5dbe3", "#c5ced6", "#eef2f6"));
+  push("grocery", 112, 94, buildingSvg(106, 90, 4.2, 2.6, 1.5, "#d5dbe3", "#c5ced6", "#eef2f6"));
+  const cafeX = 148;
+  const cafeY = 28;
+  push("food", cafeX + 22, cafeY + 16, buildingSvg(cafeX, cafeY, 20, 14, 7.2, look("food").wall, look("food").side, "#f08a3c", awning(cafeX, cafeY, 20, 14, 7.2)));
+  push("food", 168, 46, umbrella(166, 46, "#f08a3c"));
+  push("food", 176, 40, umbrella(174, 38, "#ffdd2d"));
+  const pharm = { x: 146, y: 84, w: 22, d: 16, h: 10 };
+  push("health", pharm.x + pharm.w, pharm.y + pharm.d, buildingSvg(pharm.x, pharm.y, pharm.w, pharm.d, pharm.h, "#f8fbfc", "#d7e5ec", "#f4fbfb", crossBadge(pharm.x + pharm.w / 2, pharm.y + pharm.d / 2, pharm.h + 0.3, 3.4)));
+  push("fun", 168, 162, buildingSvg(146, 150, 18, 11, 4.4, "#fff", "#f6d7e4", "#eea4c4"));
+  push("fun", 160, 174, wheelSvg(146, 166));
+  [[92, 138], [100, 150], [94, 162], [108, 146], [108, 22], [168, 14], [156, 118], [164, 192]].forEach(([x, y]) => {
     push(zoneAt(x, y), x, y, treeSvg(x, y));
   });
-  const [pinX, pinY] = P(72, 176, 0);
-  push("grocery", 72, 176, `<circle cx="${pinX.toFixed(1)}" cy="${pinY.toFixed(1)}" r="5.6" fill="rgba(255,221,45,.42)"/><circle cx="${pinX.toFixed(1)}" cy="${pinY.toFixed(1)}" r="2.7" fill="#ffdd2d" stroke="#fff" stroke-width="1.1"/>`);
-  [[158, 28, "#ffdd2d"], [160, 78, "#fff"], [157, 124, "#e85d4c"], [159, 188, "#5b8def"], [161, 230, "#fff"], [196, 76, "#fff"], [236, 75, "#ffdd2d"], [210, 156, "#fff"], [250, 155, "#e85d4c"], [48, 106, "#fff"], [96, 105, "#5b8def"]].forEach(([x, y, color]) => {
-    push("road", x, y, slab(x, y, 5.2, 2.4, color, 0.55));
+  const [dotX, dotY] = P(98, 154, 0);
+  push("grocery", 98, 154, `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.2" fill="rgba(255,221,45,.4)"/><circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.5" fill="#ffdd2d" stroke="#fff" stroke-width="1"/>`);
+  [[126, 18, "#ffdd2d"], [127, 48, "#fff"], [125, 96, "#e85d4c"], [128, 122, "#5b8def"], [126, 168, "#fff"], [150, 66, "#ffdd2d"], [168, 68, "#fff"], [152, 136, "#e85d4c"]].forEach(([x, y, color]) => {
+    push("road", x, y, slab(x, y, 4.6, 2.2, color, 0.5));
   });
   pieces.sort((a, b) => a.key - b.key);
 
   const grounds = {
-    grocery: [slab(0, 0, 150, 260, palette.grocery.tint), slab(48, 156, 46, 38, "#c3e4ae", 0.16), slab(18, 14, 34, 28, "#d2ecc2", 0.14)],
-    food: [slab(172, 0, 160, 70, palette.food.tint), slab(196, 10, 40, 28, "#f6d2ae", 0.12)],
-    health: [slab(172, 86, 160, 64, palette.health.tint), slab(204, 98, 34, 24, "#d4e7c6", 0.12)],
-    fun: [slab(172, 166, 160, 100, palette.fun.tint), slab(190, 178, 50, 24, "#f6cddd", 0.1)],
+    grocery: [slab(0, 0, 118, 210, palette.grocery.tint), slab(88, 128, 28, 36, "#b5dfa8", 0.2)],
+    food: [slab(140, 0, 90, 60, palette.food.tint), slab(160, 34, 22, 18, "#ffd8b0", 0.15)],
+    health: [slab(140, 76, 90, 54, palette.health.tint)],
+    fun: [slab(140, 146, 90, 70, palette.fun.tint), slab(150, 162, 28, 24, "#f8c6da", 0.12)],
   };
   const ground = Object.entries(grounds).map(([id, parts]) => {
     const dim = filtering && id !== active;
     return `<g class="zone-ground${dim ? " is-dim" : ""}">${parts.join("")}</g>`;
   }).join("");
   const roadSvg = [
-    slab(150, 0, 22, 270, "#b7c2cc", 0.16),
-    slab(152.4, 0, 17.2, 270, "#e4ebf1", 0.3),
-    slab(172, 70, 160, 16, "#b7c2cc", 0.16),
-    slab(172, 72.4, 160, 11.2, "#e4ebf1", 0.3),
-    slab(172, 150, 160, 16, "#b7c2cc", 0.16),
-    slab(172, 152.4, 160, 11.2, "#e4ebf1", 0.3),
-    slab(0, 100, 150, 16, "#b7c2cc", 0.16),
-    slab(0, 102.4, 148, 11.2, "#e4ebf1", 0.3),
+    slab(118, 0, 22, 210, "#b4c0cb", 0.16),
+    slab(120.4, 0, 17.2, 210, "#e5ebf1", 0.32),
+    slab(140, 60, 90, 16, "#b4c0cb", 0.16),
+    slab(140, 62.4, 90, 11.2, "#e5ebf1", 0.32),
+    slab(140, 130, 90, 16, "#b4c0cb", 0.16),
+    slab(140, 132.4, 90, 11.2, "#e5ebf1", 0.32),
   ];
-  for (let y = 10; y < 260; y += 14) roadSvg.push(slab(159.4, y, 2.6, 6.4, "#fff", 0.46));
-  for (let x = 184; x < 320; x += 16) {
-    roadSvg.push(slab(x, 76.2, 6.6, 2.4, "#fff", 0.46));
-    roadSvg.push(slab(x, 156.2, 6.6, 2.4, "#fff", 0.46));
+  for (let y = 8; y < 200; y += 12) roadSvg.push(slab(127.6, y, 2.4, 5.6, "#fff", 0.48));
+  for (let x = 148; x < 210; x += 12) {
+    roadSvg.push(slab(x, 66.4, 5.2, 2.2, "#fff", 0.48));
+    roadSvg.push(slab(x, 136.4, 5.2, 2.2, "#fff", 0.48));
   }
-  for (let x = 10; x < 140; x += 16) roadSvg.push(slab(x, 106.2, 6.6, 2.4, "#fff", 0.46));
   const body = pieces.map((piece) => {
     const dim = filtering && piece.zone !== "road" && piece.zone !== active;
     return `<g class="piece${dim ? " is-dim" : ""}">${piece.svg}</g>`;
   }).join("");
   const hits = [
-    [0, 0, 150, 100, "grocery"],
-    [0, 116, 150, 150, "grocery"],
-    [172, 0, 160, 70, "food"],
-    [172, 86, 160, 64, "health"],
-    [172, 166, 160, 100, "fun"],
+    [0, 0, 118, 210, "grocery"],
+    [140, 0, 90, 60, "food"],
+    [140, 76, 90, 54, "health"],
+    [140, 146, 90, 70, "fun"],
   ].map(([x, y, w, d, id]) => {
     const z = zones.find((item) => item.id === id);
     const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
     return `<polygon class="ov-hit" points="${poly([P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)])}" ${action} role="button" aria-label="${z.title}"></polygon>`;
   }).join("");
-  const labelAt = (x, y) => {
-    const [sx, sy] = P(x, y, 5);
-    return `left:${((sx - view.x0) / view.vw * 100).toFixed(1)}%;top:${((sy - view.y0) / view.vh * 100).toFixed(1)}%`;
-  };
+  const pyat = products.filter((item) => item.store === "pyaterochka").length;
   const labels = [
-    ["grocery", 116, 172],
-    ["food", 190, 40],
-    ["health", 196, 118],
-    ["fun", 186, 188],
-  ].map(([id, x, y]) => {
-    const z = zones.find((item) => item.id === id);
+    ["grocery", 28, 38, "Пятёрочка", `${pyat} ${goodsWord(pyat)}`],
+    ["food", 62, 18, "Кофейня", "7% до 23:00"],
+    ["health", 58, 44, "Аптека 36,6", "3% на чек"],
+    ["fun", 50, 74, "Каро", "сеанс 20:10"],
+  ].map(([id, left, top, title, sub]) => {
     const on = filtering && id === active;
     const dim = filtering && id !== active;
     const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
-    return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" style="${labelAt(x, y)}" ${action} aria-pressed="${on}"><b><i style="background:${palette[id].dot}"></i>${z.title}</b><small>${z.dist}</small></button>`;
+    return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" style="left:${left}%;top:${top}%" ${action} aria-pressed="${on}"><b><i style="background:${palette[id].dot}"></i>${title}</b><small>${sub}</small></button>`;
   }).join("");
   return `<div class="ov-city${filtering ? " is-filtered" : ""}"><svg viewBox="${view.x0.toFixed(1)} ${view.y0.toFixed(1)} ${view.vw.toFixed(1)} ${view.vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Мини-город с зонами кэшбэка"><rect x="${view.x0.toFixed(1)}" y="${view.y0.toFixed(1)}" width="${view.vw.toFixed(1)}" height="${view.vh.toFixed(1)}" fill="#e4dfd6"/>${ground}${roadSvg.join("")}${body}${hits}</svg>${labels}</div>`;
 }
