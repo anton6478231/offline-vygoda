@@ -173,6 +173,14 @@
   border-top: 7px solid #fff;
 }
 
+.ov-city-label.is-tail-right {
+  transform: translate(-86%, calc(-100% - 5px));
+}
+
+.ov-city-label.is-tail-right::after {
+  left: 86%;
+}
+
 .ov-city-label b {
   display: block;
   white-space: nowrap;
