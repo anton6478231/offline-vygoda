@@ -490,24 +490,11 @@ function offlineFeed() {
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
   ];
   return `
-    <div class="ov-block">
-      <div class="card-header" style="padding-left:4px;padding-right:4px">
-        <div class="card-header-text">
-          <h2 class="card-title">Карта кэшбэка</h2>
-          <p class="card-subtitle">Ближайшая точка по времени и гео</p>
-        </div>
-      </div>
-      ${cityMap("all")}
-    </div>
+    <div class="ov-block">${cityMap("all")}</div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
       ${shelfSwitch(fav, shop)}
       <div class="hscroll">${goods.map(productCard).join("")}</div>
     </section>
-    <div class="ov-head">
-      <div class="card-header" style="padding-left:4px;padding-right:4px">
-        <div class="card-header-text"><h2 class="card-title">Быстрые действия</h2></div>
-      </div>
-    </div>
     <div class="hscroll ov-quick">${actions.map(([go, icon, fill, label]) => `<button type="button" class="ov-tile tap" data-go="${go}"><span class="ov-tile-ico" style="background:${fill}">${ico(icon, 32)}</span><span>${label}</span></button>`).join("")}</div>
     <div class="ov-pad">
       <button type="button" class="ov-plan tap" data-go="/plan">
