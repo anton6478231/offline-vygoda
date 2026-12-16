@@ -143,7 +143,7 @@ function shelfSwitch(list, current) {
   const items = list.length ? list : [current];
   return `<div class="ov-switch" role="tablist" aria-label="Магазины в подборке">${items.map((s) => {
     const on = s.id === current.id;
-    return `<button type="button" class="ov-switch-btn tap${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-act="shelf" data-id="${s.id}"><b>${s.name}</b>${on ? `<small>${s.addr}</small>` : ""}</button>`;
+    return `<button type="button" class="ov-switch-btn tap${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-act="shelf" data-id="${s.id}">${s.name}</button>`;
   }).join("")}</div>`;
 }
 
@@ -493,7 +493,9 @@ function offlineFeed() {
     <div class="ov-block">${cityMap("all")}</div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
       ${shelfSwitch(fav, shop)}
+      <p class="ov-shelf-addr">${shop.addr}</p>
       <div class="hscroll">${goods.map(productCard).join("")}</div>
+      <div class="ov-shelf-more"><button type="button" class="tap btn btn-l btn-primary" data-go="/store/${shop.id}">Ещё выгода в магазине</button></div>
     </section>
     <div class="hscroll ov-quick">${actions.map(([go, icon, fill, label]) => `<button type="button" class="ov-tile tap" data-go="${go}"><span class="ov-tile-ico" style="background:${fill}">${ico(icon, 32)}</span><span>${label}</span></button>`).join("")}</div>
     <div class="ov-pad">

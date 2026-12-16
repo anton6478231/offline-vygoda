@@ -258,7 +258,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 16px 16px 12px;
+  padding: 16px 16px 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -269,36 +269,32 @@
 
 .ov-switch-btn {
   flex: none;
-  min-height: 40px;
-  padding: 8px 16px;
-  border-radius: 22px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
   background: rgba(0, 16, 36, 0.06);
   color: #333;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.08px;
-  line-height: 18px;
-  text-align: left;
+  line-height: 36px;
   white-space: nowrap;
-}
-
-.ov-switch-btn b {
-  display: block;
-  font-weight: 600;
-}
-
-.ov-switch-btn small {
-  display: block;
-  margin-top: 1px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 15px;
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .ov-switch-btn.is-on {
   background: #333;
   color: #fff;
+}
+
+.ov-shelf-addr {
+  margin: 0 16px 12px;
+  font-size: 13px;
+  line-height: 16px;
+  color: #9299a2;
+}
+
+.ov-shelf-more {
+  padding: 4px 16px 16px;
 }
 
 .ov-point {
