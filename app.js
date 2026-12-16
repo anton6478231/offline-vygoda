@@ -17,10 +17,10 @@ const zones = [
 ];
 
 const stores = [
-  { id: "pyaterochka", name: "Пятёрочка", in: "в Пятёрочке", dist: "180 м", from: "от дома", zone: "grocery", addr: "Тверская, 12" },
-  { id: "magnit", name: "Магнит", in: "в Магните", dist: "640 м", from: "от дома", zone: "grocery", addr: "Лесная, 5" },
-  { id: "vkusvill", name: "ВкусВилл", in: "во ВкусВилле", dist: "900 м", from: "по пути", zone: "grocery", addr: "Большая Никитская, 19" },
-  { id: "perekrestok", name: "Перекрёсток", in: "в Перекрёстке", dist: "1,2 км", from: "от работы", zone: "grocery", addr: "Пресненская наб., 2" },
+  { id: "pyaterochka", name: "Пятёрочка", in: "в Пятёрочке", dist: "180 м", from: "от дома", zone: "grocery", addr: "Тверская, 12", until: "сегодня до 22:00" },
+  { id: "magnit", name: "Магнит", in: "в Магните", dist: "640 м", from: "от дома", zone: "grocery", addr: "Лесная, 5", until: "сегодня до 23:00" },
+  { id: "vkusvill", name: "ВкусВилл", in: "во ВкусВилле", dist: "900 м", from: "по пути", zone: "grocery", addr: "Большая Никитская, 19", until: "сегодня до 22:00" },
+  { id: "perekrestok", name: "Перекрёсток", in: "в Перекрёстке", dist: "1,2 км", from: "от работы", zone: "grocery", addr: "Пресненская наб., 2", until: "сегодня до 23:00" },
 ];
 
 const products = [
@@ -68,7 +68,7 @@ function load() {
 const saved = load();
 const state = {
   mode: "online",
-  favs: ["pyaterochka", "magnit", "vkusvill"],
+  favs: [],
   shelf: "pyaterochka",
   pinned: false,
   pinActions: false,
@@ -78,9 +78,7 @@ const state = {
   query: "",
   ...saved,
 };
-const homeShelf = ["pyaterochka", "magnit", "vkusvill"];
-state.favs = Array.isArray(state.favs) && state.favs.length ? state.favs : homeShelf.slice();
-if (state.favs.length === 1 && state.favs[0] === "pyaterochka") state.favs = homeShelf.slice();
+state.favs = Array.isArray(state.favs) ? state.favs : [];
 state.draft = { when: "tomorrow", where: "home", why: "walk", push: true, ...(state.draft || {}) };
 
 function persist() {
@@ -127,8 +125,10 @@ function countOf(storeId) { return products.filter((p) => p.store === storeId).l
 function labelOf(list, id) { return list.find((x) => x.id === id)?.label || ""; }
 
 function favStores() {
-  const list = stores.filter((s) => state.favs.includes(s.id));
-  return list.length ? list : [stores[0]];
+  return stores.filter((s) => state.favs.includes(s.id));
+}
+function recommendedStore() {
+  return stores[0];
 }
 function shelfProducts() {
   const ids = new Set(favStores().map((s) => s.id));
@@ -136,11 +136,12 @@ function shelfProducts() {
 }
 function activeStore() {
   const list = favStores();
+  if (!list.length) return recommendedStore();
   return list.find((s) => s.id === state.shelf) || list[0];
 }
-function shelfPager(list, current) {
+function shelfSwitch(list, current) {
   if (list.length < 2) return "";
-  return `<div class="ov-pager" role="tablist" aria-label="Магазины в подборке">${list.map((s) => `<button type="button" class="ov-dot tap${s.id === current.id ? " is-on" : ""}" role="tab" aria-selected="${s.id === current.id}" data-act="shelf" data-id="${s.id}" aria-label="${s.name}"></button>`).join("")}</div>`;
+  return `<div class="ov-switch" role="tablist" aria-label="Магазины в подборке">${list.map((s) => `<button type="button" class="ov-switch-btn tap${s.id === current.id ? " is-on" : ""}" role="tab" aria-selected="${s.id === current.id}" data-act="shelf" data-id="${s.id}">${s.name}</button>`).join("")}</div>`;
 }
 
 function ico(name, size) {
@@ -482,7 +483,11 @@ function zonePoints(id) {
 function offlineFeed() {
   const fav = favStores();
   const shop = activeStore();
+  const liked = fav.some((s) => s.id === shop.id);
   const goods = products.filter((p) => p.store === shop.id);
+  const shelfControl = liked
+    ? `<button type="button" class="ov-iconbtn tap" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить подборку">${pinIcon(state.pinned)}</button>`
+    : `<button type="button" class="ov-iconbtn tap" data-act="fav" data-id="${shop.id}" aria-pressed="false" aria-label="В избранное">${heartIcon(false)}</button>`;
   const actions = [
     ["/scenario/instore", "food", "#fff1e5", "Я в магазине"],
     ["/scenario/home", "location", "#e7f0ff", "Еду домой"],
@@ -499,15 +504,15 @@ function offlineFeed() {
       </div>
       ${cityMap("all")}
     </div>
-    <section class="card">
+    <section class="card ov-shelf" data-go="/store/${shop.id}">
       <div class="card-header ov-shelf-head">
         <div class="card-header-text">
           <h2 class="card-title">Товары ${shop.in}</h2>
           <p class="card-subtitle ov-addr">${shop.addr}</p>
         </div>
-        ${shelfPager(fav, shop)}
-        <button type="button" class="ov-iconbtn tap" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить подборку">${pinIcon(state.pinned)}</button>
+        ${shelfControl}
       </div>
+      ${shelfSwitch(fav, shop)}
       <div class="hscroll">${goods.map(productCard).join("")}</div>
     </section>
     <div class="ov-head">
@@ -533,10 +538,10 @@ function offlineFeed() {
       </div>
       <div class="hscroll">${stores.map((s) => {
       const on = state.favs.includes(s.id);
-      return `<div class="ov-store">
+      return `<div class="ov-store" data-go="/store/${s.id}">
         <button type="button" class="ov-heart ov-iconbtn tap" data-act="fav" data-id="${s.id}" aria-pressed="${on}" aria-label="В избранное">${heartIcon(on)}</button>
-        <button type="button" class="ov-store-top tap" data-go="/store/${s.id}">${logo(s.id)}<span><b>${s.name}</b><small>${s.addr}</small></span></button>
-        <button type="button" class="ov-meta tap" data-go="/store/${s.id}">${countOf(s.id)} товаров с кэшбэком</button>
+        <div class="ov-store-top">${logo(s.id)}<span><b>${s.name}</b><small>${s.addr}</small></span></div>
+        <div class="ov-meta">${countOf(s.id)} товаров с кэшбэком</div>
         <div class="ov-dist">${s.dist} ${s.from}</div>
       </div>`;
     }).join("")}</div>
@@ -615,14 +620,36 @@ function subView(parts) {
     if (!s) return missing();
     const list = products.filter((p) => p.store === s.id);
     const on = state.favs.includes(s.id);
-    showSub(s.name, `
-      <div class="card" style="display:flex;gap:12px;align-items:center;padding:16px">${logo(s.id)}<div class="card-header-text"><h2 class="card-title">${s.name}</h2><p class="card-subtitle">${s.addr} · ${s.dist} ${s.from}</p></div></div>
-      ${s.id === "pyaterochka" ? `<div class="ov-note"><b>В этом месяце мимо прошло 640 ₽</b>Кэшбэк был на товарах, которые вы обычно берёте здесь.</div>` : ""}
-      <div class="card-header"><div class="card-header-text"><h2 class="card-title">Товары с кэшбэком</h2><p class="card-subtitle">${list.length} в этой подборке</p></div>
-        <button type="button" class="ov-iconbtn tap" data-act="fav" data-id="${s.id}" aria-pressed="${on}">${heartIcon(on)}</button>
+    showSub("Точка с карты", `
+      <div class="ov-block ov-point">
+        <div>
+          <h2>${s.name}</h2>
+          <p>Адрес: ${s.addr} · ${s.dist} ${s.from} · ${s.until}</p>
+        </div>
+        <button type="button" class="ov-iconbtn tap" data-act="fav" data-id="${s.id}" aria-pressed="${on}" aria-label="В избранное">${heartIcon(on)}</button>
       </div>
-      <div class="hscroll">${list.map(productCard).join("")}</div>
-      <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-act="pin-store" data-id="${s.id}">${state.pinned && on ? "Подборка уже на главной" : "Закрепить подборку в кэшбэке"}</button></div>
+      <section class="card">
+        <div class="card-header ov-shelf-head">
+          <div class="card-header-text"><h2 class="card-title">В этом магазине вам доступны товары с кэшбэком</h2></div>
+          <span class="ov-all">Все</span>
+        </div>
+        <div class="hscroll">${list.map(productCard).join("")}</div>
+      </section>
+      <section class="card ov-offer">
+        <h3>Дополнительный кэшбэк</h3>
+        <b>+10% при покупке от 2 000 ₽, не больше 300 ₽</b>
+        <p>С чека в этой точке. Складывается с товарным кэшбэком, если он есть.</p>
+        <div class="ov-pills"><span>от 2 000 ₽</span><span>макс. 300 ₽</span></div>
+      </section>
+      <section class="card ov-offer">
+        <div class="ov-credit">
+          <span class="ov-badge">+2%</span>
+          <div>
+            <b>Купи по кредитке и получи +2% кэшбэка</b>
+            <p>По карте Т-Банка в этой точке. Складывается с товарным кэшбэком.</p>
+          </div>
+        </div>
+      </section>
     `);
     return;
   }

@@ -249,32 +249,134 @@
   line-height: 16px;
 }
 
-.ov-pager {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
+.ov-shelf,
+.ov-store {
+  cursor: pointer;
 }
 
-.ov-dot {
-  width: 18px;
-  height: 18px;
+.ov-switch {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ov-switch::-webkit-scrollbar {
+  display: none;
+}
+
+.ov-switch-btn {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: rgba(0, 16, 36, 0.06);
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+  white-space: nowrap;
+}
+
+.ov-switch-btn.is-on {
+  background: #333;
+  color: #fff;
+}
+
+.ov-point {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ov-point h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 32px;
+}
+
+.ov-point p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  color: #9299a2;
+}
+
+.ov-all {
+  flex: none;
+  padding-top: 2px;
+  color: #2f78ee;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ov-offer {
+  padding: 16px 16px 18px;
+}
+
+.ov-offer h3 {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #9299a2;
+}
+
+.ov-offer b {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.24px;
+}
+
+.ov-offer p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 20px;
+  color: #9299a2;
+}
+
+.ov-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ov-pills span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ffdd2d;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.08px;
+}
+
+.ov-credit {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ov-credit b {
+  margin-top: 2px;
+}
+
+.ov-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #ffdd2d;
   display: grid;
   place-items: center;
-  background: transparent;
-}
-
-.ov-dot::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px #b6bcc4;
-}
-
-.ov-dot.is-on::before {
-  background: #333;
-  box-shadow: none;
+  flex: none;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .ov-quick {
