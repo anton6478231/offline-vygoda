@@ -256,8 +256,9 @@
 
 .ov-switch {
   display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 0 16px 14px;
+  padding: 16px 16px 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -268,15 +269,31 @@
 
 .ov-switch-btn {
   flex: none;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 20px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 22px;
   background: rgba(0, 16, 36, 0.06);
   color: #333;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.08px;
+  line-height: 18px;
+  text-align: left;
   white-space: nowrap;
+}
+
+.ov-switch-btn b {
+  display: block;
+  font-weight: 600;
+}
+
+.ov-switch-btn small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .ov-switch-btn.is-on {

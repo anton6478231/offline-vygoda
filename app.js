@@ -140,8 +140,11 @@ function activeStore() {
   return list.find((s) => s.id === state.shelf) || list[0];
 }
 function shelfSwitch(list, current) {
-  if (list.length < 2) return "";
-  return `<div class="ov-switch" role="tablist" aria-label="Магазины в подборке">${list.map((s) => `<button type="button" class="ov-switch-btn tap${s.id === current.id ? " is-on" : ""}" role="tab" aria-selected="${s.id === current.id}" data-act="shelf" data-id="${s.id}">${s.name}</button>`).join("")}</div>`;
+  const items = list.length ? list : [current];
+  return `<div class="ov-switch" role="tablist" aria-label="Магазины в подборке">${items.map((s) => {
+    const on = s.id === current.id;
+    return `<button type="button" class="ov-switch-btn tap${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-act="shelf" data-id="${s.id}"><b>${s.name}</b>${on ? `<small>${s.addr}</small>` : ""}</button>`;
+  }).join("")}</div>`;
 }
 
 function ico(name, size) {
@@ -155,10 +158,6 @@ function heartIcon(on) {
     return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" fill="#f52222"/></svg>`;
   }
   return ico("heart-outline", 20);
-}
-function pinIcon(on) {
-  const fill = on ? "#333" : "none";
-  return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-.8 6H17l-5 7-5-7h2.8L9 3z" fill="${fill}" stroke="#333" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 16v5" stroke="#333" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 }
 function chev() { return ico("chevron-right", 18); }
 
@@ -483,11 +482,7 @@ function zonePoints(id) {
 function offlineFeed() {
   const fav = favStores();
   const shop = activeStore();
-  const liked = fav.some((s) => s.id === shop.id);
   const goods = products.filter((p) => p.store === shop.id);
-  const shelfControl = liked
-    ? `<button type="button" class="ov-iconbtn tap" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить подборку">${pinIcon(state.pinned)}</button>`
-    : `<button type="button" class="ov-iconbtn tap" data-act="fav" data-id="${shop.id}" aria-pressed="false" aria-label="В избранное">${heartIcon(false)}</button>`;
   const actions = [
     ["/scenario/instore", "food", "#fff1e5", "Я в магазине"],
     ["/scenario/home", "location", "#e7f0ff", "Еду домой"],
@@ -505,13 +500,6 @@ function offlineFeed() {
       ${cityMap("all")}
     </div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
-      <div class="card-header ov-shelf-head">
-        <div class="card-header-text">
-          <h2 class="card-title">Товары ${shop.in}</h2>
-          <p class="card-subtitle ov-addr">${shop.addr}</p>
-        </div>
-        ${shelfControl}
-      </div>
       ${shelfSwitch(fav, shop)}
       <div class="hscroll">${goods.map(productCard).join("")}</div>
     </section>
