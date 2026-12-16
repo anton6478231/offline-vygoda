@@ -195,8 +195,8 @@ function cashbackBar() {
   if (center) center.insertAdjacentHTML("afterbegin", switchHtml());
 }
 
-function page(inner) {
-  return `<main class="page main has-appbar is-front"><div class="main-inner">${inner}</div></main>`;
+function page(inner, pageClass = "") {
+  return `<main class="page main has-appbar is-front${pageClass ? ` ${pageClass}` : ""}"><div class="main-inner">${inner}</div></main>`;
 }
 
 function goodsWord(n) {
@@ -207,8 +207,9 @@ function goodsWord(n) {
   return "товаров";
 }
 
-function cityMap(active) {
-  const filtering = active && active !== "all";
+function cityMap(active, screen = false) {
+  const filtering = !screen && active && active !== "all";
+  const pinZone = screen && active && active !== "all" ? active : null;
   const rot = -0.11;
   const tilt = 0.56;
   const c = Math.cos(rot);
@@ -434,7 +435,7 @@ function cityMap(active) {
     [140, 146, 90, 70, "fun"],
   ].map(([x, y, w, d, id]) => {
     const z = zones.find((item) => item.id === id);
-    const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
+    const action = screen ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
     return `<polygon class="ov-hit" points="${poly([P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)])}" ${action} role="button" aria-label="${z.title}"></polygon>`;
   }).join("");
   const pyat = products.filter((item) => item.store === "pyaterochka").length;
@@ -442,16 +443,25 @@ function cityMap(active) {
     const [sx, sy] = P(x, y, z);
     return `left:${((sx - view.x0) / view.vw * 100).toFixed(1)}%;top:${((sy - view.y0) / view.vh * 100).toFixed(1)}%`;
   };
-  const labels = [
-    ["grocery", 101, 68, 3, `Пятёрочка · ${pyat}`],
-    ["food", 158, 44, 4, "Кофейня · 7%"],
-    ["health", 157, 102, 4, "36,6 · 3%"],
-    ["fun", 156, 196, 3.2, "Каро · 20:10", "is-tail-right"],
-  ].map(([id, x, y, z, title, extra = ""]) => {
-    const on = filtering && id === active;
-    const dim = filtering && id !== active;
-    const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
-    return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""}${extra ? ` ${extra}` : ""} tap" style="${pinAt(x, y, z)}" ${action} aria-pressed="${on}"><i style="background:${palette[id].dot}"></i><b>${title}</b></button>`;
+  const hero = [
+    ["grocery", 101, 68, 3, `Пятёрочка · ${pyat}`, "", "/zone/grocery"],
+    ["food", 158, 44, 4, "Кофейня · 7%", "", "/zone/food"],
+    ["health", 157, 102, 4, "36,6 · 3%", "", "/zone/health"],
+    ["fun", 156, 196, 3.2, "Каро · 20:10", "is-tail-right", "/zone/fun"],
+  ];
+  const detail = [
+    ["grocery", 104, 50, 2, `Перекрёсток · ${countOf("perekrestok")}`, "", "/store/perekrestok"],
+    ["grocery", 101, 68, 3, `Пятёрочка · ${pyat}`, "", "/store/pyaterochka"],
+    ["grocery", 100, 112, 2, `Магнит · ${countOf("magnit")}`, "", "/store/magnit"],
+    ["grocery", 102, 156, 2, `ВкусВилл · ${countOf("vkusvill")}`, "", "/store/vkusvill"],
+    ["food", 158, 44, 4, "Кофейня · 7%", "", "/place/surf"],
+    ["food", 172, 52, 2, "Додо · 7%", "", "/place/dodo"],
+    ["health", 157, 102, 4, "36,6 · 3%", "", "/place/home-pharm"],
+    ["fun", 156, 196, 3.2, "Каро · 20:10", "is-tail-right", "/place/route-karo"],
+  ];
+  const pins = (screen ? detail : hero).filter(([id]) => !pinZone || id === pinZone);
+  const labels = pins.map(([id, x, y, z, title, extra = "", go]) => {
+    return `<button type="button" class="ov-city-label tap${extra ? ` ${extra}` : ""}" style="${pinAt(x, y, z)}" data-go="${go}"><i style="background:${palette[id].dot}"></i><b>${title}</b></button>`;
   }).join("");
   const defs = `<defs><linearGradient id="ov-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001024" stop-opacity="0.14"/></linearGradient><linearGradient id="ov-shade" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#001024" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient></defs>`;
   return `<div class="ov-city${filtering ? " is-filtered" : ""}"><svg viewBox="${view.x0.toFixed(1)} ${view.y0.toFixed(1)} ${view.vw.toFixed(1)} ${view.vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Мини-город с зонами кэшбэка">${defs}<rect x="${view.x0.toFixed(1)}" y="${view.y0.toFixed(1)}" width="${view.vw.toFixed(1)}" height="${view.vh.toFixed(1)}" fill="#efe8df"/>${ground}${roadSvg.join("")}${body}${hits}</svg>${labels}</div>`;
@@ -563,9 +573,9 @@ function showCashback() {
   if (inner && extra) inner.insertAdjacentHTML("afterbegin", extra);
 }
 
-function showSub(title, inner) {
+function showSub(title, inner, pageClass = "") {
   bar.innerHTML = simpleBar(title);
-  stage.innerHTML = page(inner);
+  stage.innerHTML = page(inner, pageClass);
 }
 
 function chips(list, key) {
@@ -578,18 +588,11 @@ function subView(parts) {
     const active = b === "all" || zones.some((z) => z.id === b) ? b : null;
     if (!active) return missing();
     const z = byId(zones, active);
-    const rows = zonePoints(active);
     const filters = [{ id: "all", title: "Все" }, ...zones];
-    showSub("Карта", `
+    showSub(z ? z.title : "Карта", `
       <div class="ov-chips">${filters.map((item) => `<button type="button" class="tap chip chip-m${item.id === active ? " is-active" : ""}" data-act="filter" data-zone="${item.id}"><span class="chip-text">${item.title}</span></button>`).join("")}</div>
-      <div class="ov-block">${cityMap(active)}</div>
-      <div class="ov-block">
-        <h2 class="card-title">${z ? z.title : "Все зоны"}</h2>
-        <p class="card-subtitle" style="margin-top:8px">${rows.length} ${pointsWord(rows.length)}${z ? ` · ${z.geo}. ${z.note}.` : " · без фильтра по теме."}</p>
-      </div>
-      ${rows.map((r) => `<button type="button" class="cell tap" data-go="${r.go}">${r.logoId ? logo(r.logoId) : `<span class="ov-iconbtn">${ico("location", 18)}</span>`}<span class="cell-text"><span class="cell-title">${r.title}</span><span class="cell-sub">${r.sub}</span></span>${chev()}</button>`).join("")}
-      ${z && z.store ? `<div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="/store/${z.store}">Открыть товары</button></div>` : ""}
-    `);
+      <div class="ov-map-canvas">${cityMap(active, true)}</div>
+    `, "is-map");
     return;
   }
   if (a === "store") {
