@@ -150,14 +150,15 @@
 .ov-city-label {
   position: absolute;
   z-index: 2;
-  transform: translate(-50%, calc(-100% - 8px));
+  transform: translate(-50%, calc(-100% - 5px));
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 5px 8px 6px;
-  border-radius: 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 6px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 14px rgba(0, 16, 36, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 16, 36, 0.16);
   text-align: left;
 }
 
@@ -173,13 +174,12 @@
 }
 
 .ov-city-label b {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: block;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: -0.08px;
+  line-height: 14px;
 }
 
 .ov-city-label i {

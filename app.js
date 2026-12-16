@@ -247,16 +247,26 @@ function cityMap(active) {
     const front = h >= 4 ? `${windows(x, y, w, d, h)}<polygon points="${poly(door)}" fill="#6d6258"/><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="0.45" fill="#ffdd2d"/>` : "";
     return `<ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1.6).toFixed(1)}" rx="${(Math.max(w, d) * 0.55).toFixed(1)}" ry="2.3" fill="rgba(0,16,36,.12)"/><polygon points="${poly(west)}" fill="${side}"/><polygon points="${poly(west)}" fill="url(#ov-shade)"/><polygon points="${poly(south)}" fill="${wall}"/><polygon points="${poly(south)}" fill="url(#ov-light)"/><polygon points="${poly(top)}" fill="${roof}"/><polygon points="${poly(top)}" fill="url(#ov-light)"/><ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="${(w * 0.22).toFixed(1)}" ry="1.5" fill="rgba(255,255,255,.42)"/>${front}${extra}`;
   }
-  function awning(x, y, w, d, h) {
-    const z = h * 0.48;
+  function awning(x, y, w, d, h, a = "#f08a3c", b = "#fff7f0") {
+    const z = h * 0.55;
     let svg = "";
-    for (let i = 0; i < 6; i += 1) {
-      const x0 = x + (w * i) / 6;
-      const x1 = x + (w * (i + 1)) / 6;
-      const color = i % 2 ? "#fff7f0" : "#f08a3c";
-      svg += `<polygon points="${poly([P(x0, y + d, z), P(x1, y + d, z), P(x1, y + d + 3.4, z - 1.3), P(x0, y + d + 3.4, z - 1.3)])}" fill="${color}"/>`;
+    const stripes = 6;
+    for (let i = 0; i < stripes; i += 1) {
+      const x0 = x + (w * i) / stripes;
+      const x1 = x + (w * (i + 1)) / stripes;
+      svg += `<polygon points="${poly([P(x0, y + d * 0.15, z), P(x1, y + d * 0.15, z), P(x1, y + d + 2.8, z - 1.4), P(x0, y + d + 2.8, z - 1.4)])}" fill="${i % 2 ? b : a}"/>`;
     }
     return svg;
+  }
+  function stallSvg(x, y, w, stripe, goods) {
+    const d = 7.5;
+    const h = 2.1;
+    let goodsSvg = "";
+    goods.forEach((color, i) => {
+      const [cx, cy] = P(x + w * (i + 0.5) / goods.length, y + d * 0.42, h + 0.7);
+      goodsSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.25" fill="${color}"/><circle cx="${(cx - 0.35).toFixed(1)}" cy="${(cy - 0.4).toFixed(1)}" r="0.4" fill="rgba(255,255,255,.65)"/>`;
+    });
+    return buildingSvg(x, y, w, d, h, "#f7f3ec", "#e7dfd4", "#fffdf8") + awning(x, y, w, d, 4.8, stripe, "#fff") + goodsSvg;
   }
   function crossMark(x, y, z, size, color) {
     const [cx, cy] = P(x, y, z);
@@ -310,10 +320,6 @@ function cityMap(active) {
   const push = (zone, x, y, svg) => pieces.push({ zone, key: depth(x, y), svg });
   const look = (id) => palette[id];
   [
-    ["grocery", 88, 16, 20, 13, 9, "#d7edcf"],
-    ["grocery", 92, 44, 18, 12, 8, "#c6e3bf"],
-    ["grocery", 90, 108, 22, 13, 8, "#d5ebcc"],
-    ["grocery", 102, 156, 14, 12, 6.5, "#cfe6c8"],
     ["food", 146, 6, 16, 12, 7, "#f3c09a"],
     ["food", 164, 24, 12, 11, 6, "#e8b88a"],
     ["health", 150, 108, 16, 12, 7, "#d5e4ee"],
@@ -321,9 +327,13 @@ function cityMap(active) {
   ].forEach(([zone, x, y, w, d, h, roof]) => {
     push(zone, x + w, y + d, buildingSvg(x, y, w, d, h, look(zone).wall, look(zone).side, roof));
   });
-  push("grocery", 114, 90, buildingSvg(90, 70, 24, 16, 5.2, "#f7f4ef", "#e3ddd2", "#4cbf78"));
-  push("grocery", 104, 92, buildingSvg(96, 88, 4.2, 2.6, 1.5, "#d5dbe3", "#c5ced6", "#eef2f6"));
-  push("grocery", 112, 94, buildingSvg(106, 90, 4.2, 2.6, 1.5, "#d5dbe3", "#c5ced6", "#eef2f6"));
+  push("grocery", 116, 88, buildingSvg(88, 62, 26, 14, 5.4, "#f7f4ef", "#e3ddd2", "#3cba6a", `${awning(88, 62, 26, 14, 5.4, "#ffdd2d", "#3cba6a")}<polygon points="${poly([P(92, 76.3, 4.1), P(110, 76.3, 4.1), P(110, 76.3, 5.5), P(92, 76.3, 5.5)])}" fill="#ffdd2d"/>`));
+  push("grocery", 112, 36, stallSvg(88, 14, 24, "#3cba6a", ["#e85d4c", "#f08a3c", "#ffdd2d", "#e85d4c"]));
+  push("grocery", 116, 128, stallSvg(90, 104, 22, "#e85d4c", ["#6fbe60", "#3cba6a", "#8ed17a"]));
+  push("grocery", 114, 172, stallSvg(92, 146, 20, "#ffdd2d", ["#f08a3c", "#e85d4c", "#ffb020"]));
+  [[94, 80, "#e85d4c"], [100, 82, "#f08a3c"], [106, 80, "#6fbe60"]].forEach(([x, y, color]) => {
+    push("grocery", x + 3, y + 2, buildingSvg(x, y, 3.4, 2.4, 1.5, color, "#d9cfc4", "#fff"));
+  });
   const cafeX = 148;
   const cafeY = 28;
   push("food", cafeX + 22, cafeY + 16, buildingSvg(cafeX, cafeY, 20, 14, 7.2, look("food").wall, look("food").side, "#f08a3c", awning(cafeX, cafeY, 20, 14, 7.2)));
@@ -336,7 +346,7 @@ function cityMap(active) {
     return `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="0.85" fill="#ffdd2d"/><circle cx="${(mx - 0.25).toFixed(1)}" cy="${(my - 0.3).toFixed(1)}" r="0.28" fill="#fff"/>`;
   }).join("")));
   push("fun", 160, 174, wheelSvg(146, 166));
-  [[92, 136], [104, 148], [96, 160], [110, 142], [108, 20], [166, 12], [158, 116], [162, 190], [90, 96]].forEach(([x, y]) => {
+  [[166, 12], [158, 116], [162, 190]].forEach(([x, y]) => {
     push(zoneAt(x, y), x, y, treeSvg(x, y));
   });
   [[114.5, 24], [114.5, 78], [114.5, 128], [141.5, 20], [141.5, 100], [141.5, 158]].forEach(([x, y]) => push("road", x, y, lampSvg(x, y)));
@@ -345,11 +355,6 @@ function cityMap(active) {
   });
   push("food", 170, 48, cupSvg(168, 48));
   push("food", 178, 42, cupSvg(176, 40));
-  push("grocery", 100, 98, carSvg(98, 96, "#ffdd2d"));
-  [[96, 132, "#ff8fb8"], [102, 136, "#ffdd2d"], [108, 132, "#fff"], [94, 142, "#ffb020"], [110, 154, "#ff8fb8"]].forEach(([x, y, color]) => {
-    const [cx, cy] = P(x, y, 0.4);
-    push("grocery", x, y, `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.15" fill="${color}"/><circle cx="${(cx - 0.3).toFixed(1)}" cy="${(cy - 0.35).toFixed(1)}" r="0.35" fill="rgba(255,255,255,.7)"/>`);
-  });
   push("fun", 154, 176, balloonSvg(150, 176, "#ffdd2d"));
   push("fun", 158, 180, balloonSvg(156, 180, "#e25590"));
   const [dotX, dotY] = P(100, 156, 0);
@@ -357,7 +362,7 @@ function cityMap(active) {
   pieces.sort((a, b) => a.key - b.key);
 
   const grounds = {
-    grocery: [slab(0, 0, 118, 210, palette.grocery.tint), slab(88, 128, 28, 36, "#b5dfa8", 0.2)],
+    grocery: [slab(0, 0, 118, 210, "#cfe8c4"), slab(86, 8, 30, 180, "#f6efd8", 0.05)],
     food: [slab(140, 0, 90, 60, palette.food.tint), slab(160, 34, 22, 18, "#ffd8b0", 0.15)],
     health: [slab(140, 76, 90, 54, palette.health.tint)],
     fun: [slab(140, 146, 90, 70, palette.fun.tint), slab(150, 162, 28, 24, "#f8c6da", 0.12)],
@@ -397,15 +402,15 @@ function cityMap(active) {
   }).join("");
   const pyat = products.filter((item) => item.store === "pyaterochka").length;
   const labels = [
-    ["grocery", 28, 38, "Пятёрочка", `${pyat} ${goodsWord(pyat)}`],
-    ["food", 62, 18, "Кофейня", "7% до 23:00"],
-    ["health", 58, 44, "Аптека 36,6", "3% на чек"],
-    ["fun", 50, 74, "Каро", "сеанс 20:10"],
-  ].map(([id, left, top, title, sub]) => {
+    ["grocery", 20, 30, `Пятёрочка · ${pyat}`],
+    ["food", 76, 18, "Кофейня · 7%"],
+    ["health", 78, 42, "36,6 · 3%"],
+    ["fun", 72, 93, "Каро · 20:10"],
+  ].map(([id, left, top, title]) => {
     const on = filtering && id === active;
     const dim = filtering && id !== active;
     const action = filtering ? `data-act="filter" data-zone="${id}"` : `data-go="/zone/${id}"`;
-    return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" style="left:${left}%;top:${top}%" ${action} aria-pressed="${on}"><b><i style="background:${palette[id].dot}"></i>${title}</b><small>${sub}</small></button>`;
+    return `<button type="button" class="ov-city-label${on ? " is-on" : ""}${dim ? " is-dim" : ""} tap" style="left:${left}%;top:${top}%" ${action} aria-pressed="${on}"><i style="background:${palette[id].dot}"></i><b>${title}</b></button>`;
   }).join("");
   const defs = `<defs><linearGradient id="ov-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001024" stop-opacity="0.14"/></linearGradient><linearGradient id="ov-shade" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#001024" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient></defs>`;
   return `<div class="ov-city${filtering ? " is-filtered" : ""}"><svg viewBox="${view.x0.toFixed(1)} ${view.y0.toFixed(1)} ${view.vw.toFixed(1)} ${view.vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Мини-город с зонами кэшбэка">${defs}<rect x="${view.x0.toFixed(1)}" y="${view.y0.toFixed(1)}" width="${view.vw.toFixed(1)}" height="${view.vh.toFixed(1)}" fill="#efe8df"/>${ground}${roadSvg.join("")}${body}${hits}</svg>${labels}</div>`;
