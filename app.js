@@ -17,10 +17,10 @@ const zones = [
 ];
 
 const stores = [
-  { id: "pyaterochka", name: "Пятёрочка", dist: "180 м", from: "от дома", zone: "grocery", addr: "Тверская, 12" },
-  { id: "magnit", name: "Магнит", dist: "640 м", from: "от дома", zone: "grocery", addr: "Лесная, 5" },
-  { id: "vkusvill", name: "ВкусВилл", dist: "900 м", from: "по пути", zone: "grocery", addr: "Большая Никитская, 19" },
-  { id: "perekrestok", name: "Перекрёсток", dist: "1,2 км", from: "от работы", zone: "grocery", addr: "Пресненская наб., 2" },
+  { id: "pyaterochka", name: "Пятёрочка", in: "в Пятёрочке", dist: "180 м", from: "от дома", zone: "grocery", addr: "Тверская, 12" },
+  { id: "magnit", name: "Магнит", in: "в Магните", dist: "640 м", from: "от дома", zone: "grocery", addr: "Лесная, 5" },
+  { id: "vkusvill", name: "ВкусВилл", in: "во ВкусВилле", dist: "900 м", from: "по пути", zone: "grocery", addr: "Большая Никитская, 19" },
+  { id: "perekrestok", name: "Перекрёсток", in: "в Перекрёстке", dist: "1,2 км", from: "от работы", zone: "grocery", addr: "Пресненская наб., 2" },
 ];
 
 const products = [
@@ -68,7 +68,8 @@ function load() {
 const saved = load();
 const state = {
   mode: "online",
-  favs: ["pyaterochka"],
+  favs: ["pyaterochka", "magnit", "vkusvill"],
+  shelf: "pyaterochka",
   pinned: false,
   pinActions: false,
   event: null,
@@ -77,13 +78,16 @@ const state = {
   query: "",
   ...saved,
 };
-state.favs = Array.isArray(state.favs) ? state.favs : ["pyaterochka"];
+const homeShelf = ["pyaterochka", "magnit", "vkusvill"];
+state.favs = Array.isArray(state.favs) && state.favs.length ? state.favs : homeShelf.slice();
+if (state.favs.length === 1 && state.favs[0] === "pyaterochka") state.favs = homeShelf.slice();
 state.draft = { when: "tomorrow", where: "home", why: "walk", push: true, ...(state.draft || {}) };
 
 function persist() {
   sessionStorage.setItem(KEY, JSON.stringify({
     mode: state.mode,
     favs: state.favs,
+    shelf: state.shelf,
     pinned: state.pinned,
     pinActions: state.pinActions,
     event: state.event,
@@ -129,6 +133,14 @@ function favStores() {
 function shelfProducts() {
   const ids = new Set(favStores().map((s) => s.id));
   return products.filter((p) => ids.has(p.store));
+}
+function activeStore() {
+  const list = favStores();
+  return list.find((s) => s.id === state.shelf) || list[0];
+}
+function shelfPager(list, current) {
+  if (list.length < 2) return "";
+  return `<div class="ov-pager" role="tablist" aria-label="Магазины в подборке">${list.map((s) => `<button type="button" class="ov-dot tap${s.id === current.id ? " is-on" : ""}" role="tab" aria-selected="${s.id === current.id}" data-act="shelf" data-id="${s.id}" aria-label="${s.name}"></button>`).join("")}</div>`;
 }
 
 function ico(name, size) {
@@ -469,9 +481,14 @@ function zonePoints(id) {
 
 function offlineFeed() {
   const fav = favStores();
-  const primary = fav[0];
-  const loved = state.favs.includes(primary.id);
-  const names = fav.map((s) => s.name).join(", ");
+  const shop = activeStore();
+  const goods = products.filter((p) => p.store === shop.id);
+  const actions = [
+    ["/scenario/instore", "food", "#fff1e5", "Я в магазине"],
+    ["/scenario/home", "location", "#e7f0ff", "Еду домой"],
+    ["/scenario/poster", "gift", "#f3e8ff", "У афиши"],
+    ["/scenario/event", "edit", "#eef1f6", "Событие"],
+  ];
   return `
     <div class="ov-block">
       <div class="card-header" style="padding-left:4px;padding-right:4px">
@@ -483,31 +500,22 @@ function offlineFeed() {
       ${cityMap("all")}
     </div>
     <section class="card">
-      <div class="card-header">
+      <div class="card-header ov-shelf-head">
         <div class="card-header-text">
-          <h2 class="card-title">Товары рядом</h2>
-          <p class="card-subtitle">${names}</p>
+          <h2 class="card-title">Товары ${shop.in}</h2>
+          <p class="card-subtitle ov-addr">${shop.addr}</p>
         </div>
-        <button type="button" class="ov-iconbtn tap" data-act="fav" data-id="${primary.id}" aria-pressed="${loved}" aria-label="В избранное">${heartIcon(loved)}</button>
-        <button type="button" class="ov-iconbtn tap" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить на главной">${pinIcon(state.pinned)}</button>
+        ${shelfPager(fav, shop)}
+        <button type="button" class="ov-iconbtn tap" data-act="pin" aria-pressed="${state.pinned}" aria-label="Закрепить подборку">${pinIcon(state.pinned)}</button>
       </div>
-      <div class="hscroll">${shelfProducts().map(productCard).join("")}</div>
+      <div class="hscroll">${goods.map(productCard).join("")}</div>
     </section>
-    <section class="card">
-      <div class="card-header">
-        <div class="card-header-text">
-          <h2 class="card-title">Быстрые действия</h2>
-          <p class="card-subtitle">${state.pinActions ? "Закреплены в кэшбэке" : "Можно закрепить в разделе"}</p>
-        </div>
-        <button type="button" class="ov-iconbtn tap" data-act="pin-actions" aria-pressed="${state.pinActions}" aria-label="Закрепить действия">${pinIcon(state.pinActions)}</button>
+    <div class="ov-head">
+      <div class="card-header" style="padding-left:4px;padding-right:4px">
+        <div class="card-header-text"><h2 class="card-title">Быстрые действия</h2></div>
       </div>
-      <div class="nav-actions" style="margin:0 auto 16px">
-        <button type="button" class="tap nav-action" data-go="/scenario/instore"><span class="nav-action-icon">${ico("food", 28)}</span><span class="nav-action-label">Я в магазине</span></button>
-        <button type="button" class="tap nav-action" data-go="/scenario/home"><span class="nav-action-icon">${ico("location", 28)}</span><span class="nav-action-label">Еду домой</span></button>
-        <button type="button" class="tap nav-action" data-go="/scenario/poster"><span class="nav-action-icon">${ico("gift", 28)}</span><span class="nav-action-label">У афиши</span></button>
-        <button type="button" class="tap nav-action" data-go="/scenario/event"><span class="nav-action-icon">${ico("edit", 28)}</span><span class="nav-action-label">Событие</span></button>
-      </div>
-    </section>
+    </div>
+    <div class="hscroll ov-quick">${actions.map(([go, icon, fill, label]) => `<button type="button" class="ov-tile tap" data-go="${go}"><span class="ov-tile-ico" style="background:${fill}">${ico(icon, 32)}</span><span>${label}</span></button>`).join("")}</div>
     <div class="ov-pad">
       <button type="button" class="ov-plan tap" data-go="/plan">
         <span><b>Спланировать поход за выгодой</b><small>${state.routeSaved ? "Маршрут сохранён · до 340 ₽" : "3 точки · до 340 ₽ кэшбэка"}</small></span>
@@ -519,12 +527,11 @@ function offlineFeed() {
       <span class="cell-text"><span class="cell-title">${labelOf(whens, state.event.when)}</span><span class="cell-sub">${labelOf(wheres, state.event.where)} · ${labelOf(whys, state.event.why)}</span></span>
       ${chev()}
     </button></div>` : ""}
-    <div class="ov-head">
-      <div class="card-header" style="padding-left:4px;padding-right:4px">
-        <div class="card-header-text"><h2 class="card-title">Магазины с товарами</h2><p class="card-subtitle">Рядом и у дома</p></div>
+    <section class="card ov-shops">
+      <div class="card-header">
+        <div class="card-header-text"><h2 class="card-title">Рекомендуем магазины с товарами</h2></div>
       </div>
-    </div>
-    <div class="hscroll">${stores.map((s) => {
+      <div class="hscroll">${stores.map((s) => {
       const on = state.favs.includes(s.id);
       return `<div class="ov-store">
         <button type="button" class="ov-heart ov-iconbtn tap" data-act="fav" data-id="${s.id}" aria-pressed="${on}" aria-label="В избранное">${heartIcon(on)}</button>
@@ -533,6 +540,7 @@ function offlineFeed() {
         <div class="ov-dist">${s.dist} ${s.from}</div>
       </div>`;
     }).join("")}</div>
+    </section>
     <div class="ov-head">
       <div class="card-header" style="padding-left:4px;padding-right:4px">
         <div class="card-header-text"><h2 class="card-title">Места с выгодой</h2><p class="card-subtitle">От дома, работы и по пути</p></div>
@@ -749,7 +757,11 @@ function toggleFav(id) {
   const store = storeBy(id);
   if (!store) return;
   if (i >= 0) state.favs.splice(i, 1);
-  else state.favs.push(id);
+  else {
+    state.favs.push(id);
+    state.shelf = id;
+  }
+  if (!state.favs.includes(state.shelf)) state.shelf = state.favs[0] || "pyaterochka";
   persist();
   toast(i >= 0 ? `${store.name} убрали из отслеживаемых` : `${store.name}: следим за подборкой`);
   paint({ keep: true });
@@ -775,6 +787,12 @@ function onClick(e) {
   if (actEl) {
     const act = actEl.dataset.act;
     if (act === "fav") { toggleFav(actEl.dataset.id); return; }
+    if (act === "shelf") {
+      state.shelf = actEl.dataset.id;
+      persist();
+      paint({ keep: true });
+      return;
+    }
     if (act === "pin") {
       state.pinned = !state.pinned;
       persist();
