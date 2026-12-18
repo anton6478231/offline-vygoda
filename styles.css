@@ -130,30 +130,123 @@
 }
 
 .page.is-map {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .page.is-map .main-inner {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 12px;
+  display: block;
+  padding-bottom: 24px;
+}
+
+.appbar.is-pick .appbar-center {
+  display: none;
+}
+
+.appbar.is-pick .appbar-right {
+  flex: 0 0 8px;
+  min-width: 0;
+}
+
+.ov-kicker {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+  color: #9299a2;
+  white-space: nowrap;
+}
+
+.ov-pick-title {
+  margin: 2px 20px 14px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 34px;
 }
 
 .ov-map-canvas {
-  flex: 1;
-  min-height: 0;
-  margin: 0 12px;
+  margin: 0 16px;
 }
 
-.ov-map-canvas .ov-city {
-  height: 100%;
-  min-height: 420px;
+.ov-map-canvas .ov-street {
+  height: auto;
+  aspect-ratio: 3 / 4;
 }
+
+.ov-street {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #eceae4;
+}
+
+.ov-street img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ov-street-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ov-pin {
+  position: absolute;
+  z-index: 1;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f52222;
+  pointer-events: auto;
+  overflow: visible;
+  transform: translate(-50%, -100%);
+}
+
+.ov-pin-mark {
+  display: block;
+  width: 28px;
+  height: 36px;
+  filter: drop-shadow(0 2px 2px rgba(0, 16, 36, 0.28));
+}
+
+.ov-pin-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.ov-pin b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 1px;
+  color: #1c1c1c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 1px 0 #fff;
+  transform: translateX(-50%);
+}
+
+.ov-pin.is-end b {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.ov-pin.is-grocery { color: #f52222; }
+.ov-pin.is-green { color: #1faa4a; }
+.ov-pin.is-food { color: #f08a3c; }
+.ov-pin.is-health { color: #1a9aaa; }
+.ov-pin.is-fun { color: #e25590; }
 
 .ov-city svg {
   display: block;

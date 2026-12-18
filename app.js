@@ -185,6 +185,14 @@ function simpleBar(title) {
   </div></header>`;
 }
 
+function pickBar() {
+  return `<header class="appbar is-solid is-pick"><div class="appbar-controls">
+    <div class="appbar-left"><button type="button" class="tap appbar-btn glass" aria-label="Назад" data-kind="back"><span class="ico is-inline" style="height:24px;width:24px"><img src="assets/inline/10.svg" alt="" draggable="false"></span></button><span class="ov-kicker">Рядом с вами</span></div>
+    <div class="appbar-center"></div>
+    <div class="appbar-right"></div>
+  </div></header>`;
+}
+
 function cashbackBar() {
   bar.innerHTML = snaps.mainBar;
   const title = bar.querySelector(".appbar-title");
@@ -475,6 +483,22 @@ function pointsWord(n) {
   return "точек";
 }
 
+function streetMap(active) {
+  const pins = [
+    { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", x: 28, y: 22 },
+    { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", x: 55, y: 30 },
+    { zone: "grocery", name: "Магнит", go: "/store/magnit", x: 74, y: 46 },
+    { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", x: 46, y: 70, tone: "green" },
+    { zone: "food", name: "Surf Coffee", go: "/place/surf", x: 70, y: 24, edge: "end" },
+    { zone: "food", name: "Додо", go: "/place/dodo", x: 60, y: 56 },
+    { zone: "health", name: "36,6", go: "/place/home-pharm", x: 30, y: 62 },
+    { zone: "fun", name: "Каро", go: "/place/route-karo", x: 58, y: 80 },
+  ].filter((pin) => active === "all" || pin.zone === active);
+  const mark = `<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1.2C8.1 1.2 1.6 7.7 1.6 15.7 1.6 26.6 16 40.8 16 40.8s14.4-14.2 14.4-25.1C30.4 7.7 23.9 1.2 16 1.2z"/><circle cx="16" cy="15.2" r="6" fill="#fff"/></svg>`;
+  const buttons = pins.map((pin) => `<button type="button" class="ov-pin tap is-${pin.zone}${pin.tone ? ` is-${pin.tone}` : ""}${pin.edge ? ` is-${pin.edge}` : ""}" style="left:${pin.x}%;top:${pin.y}%" data-go="${pin.go}" aria-label="${pin.name}"><span class="ov-pin-mark">${mark}</span><b>${pin.name}</b></button>`).join("");
+  return `<div class="ov-street"><img src="assets/store-map.jpg" alt="Карта магазинов рядом"><div class="ov-street-pins">${buttons}</div></div>`;
+}
+
 function zonePoints(id) {
   const ids = id === "all" ? zones.map((z) => z.id) : [id];
   const rows = [];
@@ -587,11 +611,11 @@ function subView(parts) {
   if (a === "zone") {
     const active = b === "all" || zones.some((z) => z.id === b) ? b : null;
     if (!active) return missing();
-    const z = byId(zones, active);
-    const filters = [{ id: "all", title: "Все" }, ...zones];
-    showSub(z ? z.title : "Карта", `
-      <div class="ov-chips">${filters.map((item) => `<button type="button" class="tap chip chip-m${item.id === active ? " is-active" : ""}" data-act="filter" data-zone="${item.id}"><span class="chip-text">${item.title}</span></button>`).join("")}</div>
-      <div class="ov-map-canvas">${cityMap(active, true)}</div>
+    const heading = active === "food" || active === "health" || active === "fun" ? "Выберите место" : "Выберите магазин";
+    bar.innerHTML = pickBar();
+    stage.innerHTML = page(`
+      <h2 class="ov-pick-title">${heading}</h2>
+      <div class="ov-map-canvas">${streetMap(active)}</div>
     `, "is-map");
     return;
   }
