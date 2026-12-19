@@ -499,14 +499,14 @@ let realMap = null;
 
 function districtMap() {
   const marks = [
-    { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 22 },
-    { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 76, y: 11 },
-    { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 58 },
-    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 46, y: 86 },
+    { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 22, points: "0,0 49,0 52,24 62,34 58,38 42,43 22,48 0,53" },
+    { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 76, y: 11, points: "49,0 100,0 100,31 80,32 62,34 52,24" },
+    { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 52, points: "62,34 80,32 100,31 100,64 76,62 52,52 58,38" },
+    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 46, y: 86, points: "0,53 22,48 42,43 58,38 52,52 76,62 100,64 100,100 0,100" },
   ];
-  const hits = marks.map((mark) => `<button type="button" class="ov-zone-hit tap is-${mark.id}" data-go="/zone/${mark.id}" aria-label="Открыть зону ${mark.title}"></button>`).join("");
+  const hits = marks.map((mark) => `<polygon class="ov-zone-poly" points="${mark.points}" data-go="/zone/${mark.id}" role="button" tabindex="0" aria-label="Открыть зону ${mark.title}"></polygon>`).join("");
   const pins = marks.map((mark) => `<button type="button" class="ov-pin tap" style="left:${mark.x}%;top:${mark.y}%" data-go="/zone/${mark.id}" aria-label="${mark.title}, ${mark.cash}"><span class="ov-pin-logo"><img src="assets/logos/${mark.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${mark.title}</b><small>${mark.cash}</small></span><span class="ov-pin-go" aria-hidden="true"></span></button>`).join("");
-  return `<div class="ov-district"><img src="assets/iso-city-zones.jpg" alt="Район с зонами кэшбэка"><div class="ov-district-zones">${hits}</div><div class="ov-street-pins">${pins}</div></div>`;
+  return `<div class="ov-district"><img src="assets/iso-city-zones.jpg" alt="Район с зонами кэшбэка"><svg class="ov-zone-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${hits}</svg><div class="ov-street-pins">${pins}</div></div>`;
 }
 
 function geoPinHtml(pin) {
@@ -517,8 +517,17 @@ function geoPinHtml(pin) {
 }
 
 function realMapShell(active) {
+  const filters = [
+    { id: "all", title: "Все" },
+    { id: "grocery", title: "Продукты" },
+    { id: "food", title: "Еда" },
+    { id: "health", title: "Здоровье" },
+    { id: "fun", title: "Развлечения" },
+  ];
+  const chips = filters.map((item) => `<button type="button" class="ov-map-chip tap${item.id === active ? " is-on" : ""}" data-act="map-zone" data-zone="${item.id}" aria-pressed="${item.id === active}">${item.title}</button>`).join("");
   return `<div class="ov-realmap-shell">
     <div id="realmap" class="ov-realmap" data-zone="${active}"></div>
+    <div class="ov-map-filters" role="tablist" aria-label="Категория на карте">${chips}</div>
     <div class="ov-map-tools">
       <button type="button" class="tap" data-act="map-zoom" data-dir="1" aria-label="Приблизить">+</button>
       <button type="button" class="tap" data-act="map-zoom" data-dir="-1" aria-label="Отдалить">−</button>
@@ -941,6 +950,12 @@ function onClick(e) {
     }
     if (act === "map-addr") {
       toast("Адрес можно уточнить на карте");
+      return;
+    }
+    if (act === "map-zone") {
+      const next = `#/zone/${actEl.dataset.zone}`;
+      if (location.hash !== next) history.replaceState(null, "", next);
+      paint();
       return;
     }
     if (act === "filter") {
