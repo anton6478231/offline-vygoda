@@ -72,6 +72,21 @@ const whys = [
   { id: "pharm", label: "Аптека" },
   { id: "bar", label: "Бар" },
 ];
+const reminderPlaces = [
+  { id: "pyaterochka", label: "Пятёрочка", sub: "Тверская, 12 · кэшбэк 5%", go: "/store/pyaterochka" },
+  { id: "pharm", label: "Аптека 36,6", sub: "3% на чек · 260 м от дома", go: "/place/home-pharm" },
+  { id: "surf", label: "Surf Coffee", sub: "7% в зале · по пути", go: "/place/surf" },
+];
+const repeatKinds = [
+  { id: "grocery", label: "Продукты у дома", sub: "Пятёрочка и соседние магазины", go: "/zone/grocery" },
+  { id: "pharm", label: "Аптека", sub: "36,6 · 3% на чек", go: "/place/home-pharm" },
+  { id: "food", label: "Кофе по пути", sub: "Surf Coffee · 7%", go: "/zone/food" },
+];
+const cadences = [
+  { id: "saturday", label: "Каждую субботу", next: ["26 декабря", "2 января", "9 января"] },
+  { id: "weekly", label: "Раз в неделю", next: ["27 декабря", "3 января", "10 января"] },
+  { id: "weekdays", label: "По будням", next: ["21 декабря", "22 декабря", "23 декабря"] },
+];
 
 function load() {
   try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; }
@@ -86,8 +101,12 @@ const state = {
   pinned: false,
   pinActions: false,
   event: null,
+  reminder: null,
+  repeat: null,
   routeSaved: false,
   draft: { when: "tomorrow", where: "home", why: "walk", push: true },
+  reminderDraft: { when: "tomorrow", place: "pyaterochka", push: true },
+  repeatDraft: { cadence: "saturday", kind: "grocery", push: true },
   query: "",
   hidePins: false,
   routeTouch: null,
@@ -98,6 +117,8 @@ const state = {
 };
 state.favs = Array.isArray(state.favs) ? state.favs : [];
 state.draft = { when: "tomorrow", where: "home", why: "walk", push: true, ...(state.draft || {}) };
+state.reminderDraft = { when: "tomorrow", place: "pyaterochka", push: true, ...(state.reminderDraft || {}) };
+state.repeatDraft = { cadence: "saturday", kind: "grocery", push: true, ...(state.repeatDraft || {}) };
 
 function persist() {
   sessionStorage.setItem(KEY, JSON.stringify({
@@ -107,8 +128,12 @@ function persist() {
     pinned: state.pinned,
     pinActions: state.pinActions,
     event: state.event,
+    reminder: state.reminder,
+    repeat: state.repeat,
     routeSaved: state.routeSaved,
     draft: state.draft,
+    reminderDraft: state.reminderDraft,
+    repeatDraft: state.repeatDraft,
     routeTouch: state.routeTouch,
     routeZone: state.routeZone,
     routePick: state.routePick,
@@ -915,11 +940,7 @@ function offlineFeed() {
         ${chev()}
       </button>
     </div>
-    ${state.event ? `<div class="ov-pad"><button type="button" class="cell tap card" data-go="/event" style="border-radius:24px;box-shadow:var(--shadow-card)">
-      <span class="ov-iconbtn">${ico("edit", 18)}</span>
-      <span class="cell-text"><span class="cell-title">${labelOf(whens, state.event.when)}</span><span class="cell-sub">${labelOf(wheres, state.event.where)} · ${labelOf(whys, state.event.why)}</span></span>
-      ${chev()}
-    </button></div>` : ""}
+    ${savedEventCards()}
     <section class="card ov-shops">
       <div class="card-header">
         <div class="card-header-text"><h2 class="card-title">Рекомендуем магазины с товарами</h2></div>
@@ -981,6 +1002,35 @@ function showSub(title, inner, pageClass = "") {
 
 function chips(list, key) {
   return `<div class="ov-chips">${list.map((item) => `<button type="button" class="tap chip chip-m${state.draft[key] === item.id ? " is-active" : ""}" data-act="draft" data-key="${key}" data-val="${item.id}"><span class="chip-text">${item.label}</span></button>`).join("")}</div>`;
+}
+
+function bagChips(list, bag, key) {
+  return `<div class="ov-chips">${list.map((item) => `<button type="button" class="tap chip chip-m${state[bag][key] === item.id ? " is-active" : ""}" data-act="bag" data-bag="${bag}" data-key="${key}" data-val="${item.id}"><span class="chip-text">${item.label}</span></button>`).join("")}</div>`;
+}
+
+function placeOf(list, id) {
+  return list.find((item) => item.id === id) || list[0];
+}
+
+function savedEventCards() {
+  const cards = [];
+  if (state.reminder) {
+    const place = placeOf(reminderPlaces, state.reminder.place);
+    cards.push(`<div class="ov-pad"><button type="button" class="cell tap card" data-go="/reminder" style="border-radius:24px;box-shadow:var(--shadow-card)">
+      <span class="ov-iconbtn">${ico("edit", 18)}</span>
+      <span class="cell-text"><span class="cell-title">Напоминалка · ${labelOf(whens, state.reminder.when)}</span><span class="cell-sub">${place.label} · один раз</span></span>
+      ${chev()}
+    </button></div>`);
+  }
+  if (state.repeat) {
+    const kind = placeOf(repeatKinds, state.repeat.kind);
+    cards.push(`<div class="ov-pad"><button type="button" class="cell tap card" data-go="/repeat" style="border-radius:24px;box-shadow:var(--shadow-card)">
+      <span class="ov-iconbtn">${ico("edit", 18)}</span>
+      <span class="cell-text"><span class="cell-title">${labelOf(cadences, state.repeat.cadence)}</span><span class="cell-sub">${kind.label} · повторяется</span></span>
+      ${chev()}
+    </button></div>`);
+  }
+  return cards.join("");
 }
 
 function subView(parts) {
@@ -1111,12 +1161,53 @@ function subView(parts) {
       return;
     }
     showSub("Событие", `
-      <div class="ov-block"><h2 class="card-title">Когда и куда</h2><p class="card-subtitle" style="margin-top:8px">Запомним точку и напомним. Карта кэшбэка откроется к этому времени.</p></div>
-      <div class="ov-field">Когда</div>${chips(whens, "when")}
-      <div class="ov-field">Где</div>${chips(wheres, "where")}
-      <div class="ov-field">Зачем</div>${chips(whys, "why")}
-      <button type="button" class="ov-check tap${state.draft.push ? " on" : ""}" data-act="draft-push"><i>${state.draft.push ? "✓" : ""}</i><span>Напомнить пушем</span></button>
-      <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-act="save-event">Запомнить</button></div>
+      <div class="ov-block"><h2 class="card-title">Что запомнить</h2><p class="card-subtitle" style="margin-top:8px">Напоминалка сработает один раз. Повторяющееся событие будет приходить снова.</p></div>
+      <button type="button" class="cell tap" data-go="/reminder"><span class="cell-text"><span class="cell-title">Напоминалка</span><span class="cell-sub">Один раз: время, место и кэшбэк</span></span>${chev()}</button>
+      <button type="button" class="cell tap" data-go="/repeat"><span class="cell-text"><span class="cell-title">Повторяющееся событие</span><span class="cell-sub">Каждую субботу, раз в неделю или по будням</span></span>${chev()}</button>
+    `);
+    return;
+  }
+  if (a === "reminder") {
+    if (state.reminder && b !== "edit") {
+      const place = placeOf(reminderPlaces, state.reminder.place);
+      showSub("Напоминалка", `
+        <div class="ov-block"><h2 class="card-title">${labelOf(whens, state.reminder.when)}</h2><p class="card-subtitle" style="margin-top:8px">Напомним один раз. ${state.reminder.push ? "Пуш включён." : "Пуш выключен."}</p></div>
+        <button type="button" class="cell tap" data-go="${place.go}"><span class="cell-text"><span class="cell-title">${place.label}</span><span class="cell-sub">${place.sub}</span></span>${chev()}</button>
+        <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="${place.go}">Открыть место</button></div>
+        <button type="button" class="cell tap" data-go="/reminder/edit"><span class="cell-text"><span class="cell-title">Изменить</span><span class="cell-sub">Время, место или пуш</span></span>${chev()}</button>
+      `);
+      return;
+    }
+    showSub("Напоминалка", `
+      <div class="ov-block"><h2 class="card-title">Один раз</h2><p class="card-subtitle" style="margin-top:8px">Выберите время и место. Напомним про кэшбэк и больше не повторим.</p></div>
+      <div class="ov-field">Когда</div>${bagChips(whens, "reminderDraft", "when")}
+      <div class="ov-field">Куда</div>${bagChips(reminderPlaces, "reminderDraft", "place")}
+      <button type="button" class="ov-check tap${state.reminderDraft.push ? " on" : ""}" data-act="bag-push" data-bag="reminderDraft"><i>${state.reminderDraft.push ? "✓" : ""}</i><span>Напомнить пушем</span></button>
+      <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-act="save-reminder">Поставить напоминание</button></div>
+    `);
+    return;
+  }
+  if (a === "repeat") {
+    const cadence = placeOf(cadences, (state.repeat && b !== "edit" ? state.repeat.cadence : state.repeatDraft.cadence));
+    if (state.repeat && b !== "edit") {
+      const kind = placeOf(repeatKinds, state.repeat.kind);
+      showSub("Повторяющееся событие", `
+        <div class="ov-block"><h2 class="card-title">${cadence.label}</h2><p class="card-subtitle" style="margin-top:8px">${kind.label}. ${state.repeat.push ? "Пуш будет приходить снова." : "Пуш выключен."}</p></div>
+        <div class="ov-block"><p class="card-subtitle">Ближайшие даты</p></div>
+        ${cadence.next.map((day) => `<div class="cell"><span class="cell-text"><span class="cell-title">${day}</span><span class="cell-sub">${kind.label}</span></span></div>`).join("")}
+        <button type="button" class="cell tap" data-go="${kind.go}"><span class="cell-text"><span class="cell-title">${kind.label}</span><span class="cell-sub">${kind.sub}</span></span>${chev()}</button>
+        <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="${kind.go}">Открыть места</button></div>
+        <button type="button" class="cell tap" data-go="/repeat/edit"><span class="cell-text"><span class="cell-title">Изменить</span><span class="cell-sub">Расписание, место или пуш</span></span>${chev()}</button>
+      `);
+      return;
+    }
+    showSub("Повторяющееся событие", `
+      <div class="ov-block"><h2 class="card-title">Снова и снова</h2><p class="card-subtitle" style="margin-top:8px">Одно и то же напоминание будет приходить по расписанию.</p></div>
+      <div class="ov-field">Как часто</div>${bagChips(cadences, "repeatDraft", "cadence")}
+      <div class="ov-field">Что повторяется</div>${bagChips(repeatKinds, "repeatDraft", "kind")}
+      <div class="ov-note"><b>Ближайшие даты</b>${cadence.next.join(" · ")}</div>
+      <button type="button" class="ov-check tap${state.repeatDraft.push ? " on" : ""}" data-act="bag-push" data-bag="repeatDraft"><i>${state.repeatDraft.push ? "✓" : ""}</i><span>Напомнить пушем</span></button>
+      <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-act="save-repeat">Сохранить повтор</button></div>
     `);
     return;
   }
@@ -1328,6 +1419,38 @@ function onClick(e) {
       state.draft.push = !state.draft.push;
       persist();
       paint({ keep: true });
+      return;
+    }
+    if (act === "bag") {
+      const bag = state[actEl.dataset.bag];
+      if (!bag) return;
+      bag[actEl.dataset.key] = actEl.dataset.val;
+      persist();
+      paint({ keep: true });
+      return;
+    }
+    if (act === "bag-push") {
+      const bag = state[actEl.dataset.bag];
+      if (!bag) return;
+      bag.push = !bag.push;
+      persist();
+      paint({ keep: true });
+      return;
+    }
+    if (act === "save-reminder") {
+      state.reminder = { ...state.reminderDraft };
+      state.mode = "offline";
+      persist();
+      toast("Напоминалка поставлена");
+      location.hash = "/kb?mode=offline";
+      return;
+    }
+    if (act === "save-repeat") {
+      state.repeat = { ...state.repeatDraft };
+      state.mode = "offline";
+      persist();
+      toast("Повтор сохранён");
+      location.hash = "/kb?mode=offline";
       return;
     }
     if (act === "save-event") {
