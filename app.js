@@ -483,6 +483,82 @@ function pointsWord(n) {
   return "точек";
 }
 
+const geoUser = [55.7654, 37.6048];
+const geoPins = [
+  { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", lat: 55.7672, lng: 37.5988, store: "pyaterochka" },
+  { zone: "grocery", name: "Магнит", go: "/store/magnit", logo: "magnit", lat: 55.7708, lng: 37.6082, store: "magnit" },
+  { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", logo: "vkusvill", lat: 55.7616, lng: 37.5974, store: "vkusvill" },
+  { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", logo: "perekrestok", lat: 55.7608, lng: 37.6104, store: "perekrestok" },
+  { zone: "food", name: "Surf Coffee", go: "/place/surf", logo: "surf", lat: 55.7732, lng: 37.5962, cash: "Кэшбэк 7%" },
+  { zone: "food", name: "Додо", go: "/place/dodo", logo: "dodo", lat: 55.7648, lng: 37.6128, cash: "Кэшбэк 7%" },
+  { zone: "health", name: "36,6", go: "/place/home-pharm", logo: "366", lat: 55.7688, lng: 37.5948, cash: "Кэшбэк 3%" },
+  { zone: "fun", name: "Каро", go: "/place/route-karo", logo: "karo", lat: 55.7584, lng: 37.6046, cash: "Кэшбэк 5%" },
+];
+
+let realMap = null;
+
+function districtMap() {
+  const marks = [
+    { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 34 },
+    { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 72, y: 22 },
+    { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 52 },
+    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 64, y: 78 },
+  ];
+  const hits = marks.map((mark) => `<button type="button" class="ov-zone-hit tap is-${mark.id}" data-go="/zone/${mark.id}" aria-label="${mark.title}"></button>`).join("");
+  const pins = marks.map((mark) => `<button type="button" class="ov-pin tap" style="left:${mark.x}%;top:${mark.y}%" data-go="/zone/${mark.id}" aria-label="${mark.title}, ${mark.cash}"><span class="ov-pin-logo"><img src="assets/logos/${mark.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${mark.title}</b><small>${mark.cash}</small></span></button>`).join("");
+  return `<div class="ov-district"><img src="assets/iso-city-map.jpg" alt="Район с зонами кэшбэка"><div class="ov-district-zones">${hits}</div><div class="ov-street-pins">${pins}</div></div>`;
+}
+
+function geoPinHtml(pin) {
+  const count = pin.store ? countOf(pin.store) : 0;
+  const sub = pin.store ? `${count} ${goodsWord(count)}` : pin.cash;
+  const subClass = pin.store ? "is-goods" : "";
+  return `<button type="button" class="ov-geo-pin tap" data-go="${pin.go}" aria-label="${pin.name}, ${sub}"><img src="assets/logos/${pin.logo}.png" alt="" draggable="false"><span><b>${pin.name}</b><small class="${subClass}">${sub}</small></span></button>`;
+}
+
+function realMapShell(active) {
+  return `<div class="ov-realmap-shell">
+    <div id="realmap" class="ov-realmap" data-zone="${active}"></div>
+    <div class="ov-map-tools">
+      <button type="button" class="tap" data-act="map-zoom" data-dir="1" aria-label="Приблизить">+</button>
+      <button type="button" class="tap" data-act="map-zoom" data-dir="-1" aria-label="Отдалить">−</button>
+      <button type="button" class="tap ov-map-locate" data-act="map-locate" aria-label="Моё местоположение"></button>
+    </div>
+    <button type="button" class="ov-map-addr tap" data-act="map-addr">Уточнить адрес</button>
+  </div>`;
+}
+
+function mountRealMap() {
+  if (realMap) {
+    realMap.remove();
+    realMap = null;
+  }
+  const el = document.getElementById("realmap");
+  if (!el || !window.L) return;
+  const zone = el.dataset.zone || "all";
+  const pins = geoPins.filter((pin) => zone === "all" || pin.zone === zone);
+  realMap = L.map(el, { zoomControl: false, attributionControl: true }).setView(geoUser, 15);
+  L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap",
+    maxZoom: 18,
+  }).addTo(realMap);
+  L.circleMarker(geoUser, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f80ed", fillOpacity: 1 }).addTo(realMap);
+  pins.forEach((pin) => {
+    const icon = L.divIcon({
+      className: "ov-geo-wrap",
+      html: geoPinHtml(pin),
+      iconSize: [156, 48],
+      iconAnchor: [20, 48],
+    });
+    L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(realMap);
+  });
+  if (pins.length) {
+    const bounds = L.latLngBounds([geoUser, ...pins.map((pin) => [pin.lat, pin.lng])]);
+    realMap.fitBounds(bounds.pad(0.42), { maxZoom: 15 });
+  }
+  setTimeout(() => realMap && realMap.invalidateSize(), 60);
+}
+
 function streetMap(active) {
   const pins = [
     { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", cash: "Кэшбэк до 30%", x: 28, y: 28 },
@@ -523,7 +599,7 @@ function offlineFeed() {
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
   ];
   return `
-    <div class="ov-block">${cityMap("all")}</div>
+    <div class="ov-block">${districtMap()}</div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
       ${shelfSwitch(fav, shop)}
       <p class="ov-shelf-addr">${shop.addr}</p>
@@ -610,12 +686,8 @@ function subView(parts) {
   if (a === "zone") {
     const active = b === "all" || zones.some((z) => z.id === b) ? b : null;
     if (!active) return missing();
-    const heading = active === "food" || active === "health" || active === "fun" ? "Выберите место" : "Выберите магазин";
     bar.innerHTML = pickBar();
-    stage.innerHTML = page(`
-      <h2 class="ov-pick-title">${heading}</h2>
-      <div class="ov-map-canvas">${streetMap(active)}</div>
-    `, "is-map");
+    stage.innerHTML = page(realMapShell(active), "is-map is-realmap");
     return;
   }
   if (a === "store") {
@@ -780,6 +852,11 @@ function paint(opts = {}) {
     if (next) next.scrollTop = y;
   }
   if (!opts.keep && parts[0] === "search") stage.querySelector(".ov-search")?.focus();
+  if (parts[0] === "zone") mountRealMap();
+  else if (realMap) {
+    realMap.remove();
+    realMap = null;
+  }
 }
 
 function toggleFav(id) {
@@ -854,6 +931,18 @@ function onClick(e) {
       return;
     }
     if (act === "add-cards") { toast("Категория «Продукты» на картах до конца дня"); return; }
+    if (act === "map-zoom" && realMap) {
+      realMap.setZoom(realMap.getZoom() + Number(actEl.dataset.dir || 0));
+      return;
+    }
+    if (act === "map-locate" && realMap) {
+      realMap.setView(geoUser, 15);
+      return;
+    }
+    if (act === "map-addr") {
+      toast("Адрес можно уточнить на карте");
+      return;
+    }
     if (act === "filter") {
       const next = `#/zone/${actEl.dataset.zone}`;
       if (location.hash !== next) history.replaceState(null, "", next);
