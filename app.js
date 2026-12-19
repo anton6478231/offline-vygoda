@@ -76,6 +76,7 @@ const state = {
   routeSaved: false,
   draft: { when: "tomorrow", where: "home", why: "walk", push: true },
   query: "",
+  hidePins: false,
   ...saved,
 };
 state.favs = Array.isArray(state.favs) ? state.favs : [];
@@ -93,6 +94,7 @@ function persist() {
     draft: state.draft,
   }));
 }
+state.hidePins = false;
 
 const stage = document.getElementById("stage");
 const bar = document.getElementById("bar");
@@ -502,11 +504,15 @@ function districtMap() {
     { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 22, points: "0,0 49,0 52,24 62,34 58,38 42,43 22,48 0,53" },
     { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 76, y: 11, points: "49,0 100,0 100,31 80,32 62,34 52,24" },
     { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 52, points: "62,34 80,32 100,31 100,64 76,62 52,52 58,38" },
-    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 46, y: 86, points: "0,53 22,48 42,43 58,38 52,52 76,62 100,64 100,100 0,100" },
+    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 52, y: 90, points: "0,53 22,48 42,43 58,38 52,52 76,62 100,64 100,100 0,100" },
   ];
   const hits = marks.map((mark) => `<polygon class="ov-zone-poly" points="${mark.points}" data-go="/zone/${mark.id}" role="button" tabindex="0" aria-label="Открыть зону ${mark.title}"></polygon>`).join("");
   const pins = marks.map((mark) => `<button type="button" class="ov-pin tap" style="left:${mark.x}%;top:${mark.y}%" data-go="/zone/${mark.id}" aria-label="${mark.title}, ${mark.cash}"><span class="ov-pin-logo"><img src="assets/logos/${mark.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${mark.title}</b><small>${mark.cash}</small></span><span class="ov-pin-go" aria-hidden="true"></span></button>`).join("");
-  return `<div class="ov-district"><img src="assets/iso-city-zones.jpg" alt="Район с зонами кэшбэка"><svg class="ov-zone-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${hits}</svg><div class="ov-street-pins">${pins}</div></div>`;
+  return `<div class="ov-district${state.hidePins ? " is-pins-hidden" : ""}"><img src="assets/iso-city-paths.jpg" alt="Район с зонами кэшбэка"><svg class="ov-zone-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${hits}</svg><div class="ov-street-pins">${pins}</div></div>`;
+}
+
+function pinSwitch() {
+  return `<button type="button" class="ov-pin-switch tap" data-act="hide-pins" aria-pressed="${state.hidePins}"><span>Скрыть пины</span><i></i></button>`;
 }
 
 function geoPinHtml(pin) {
@@ -838,6 +844,17 @@ function missing() {
   showSub("Экран", `<div class="ov-block"><p class="card-subtitle">Этого экрана нет в прототипе</p></div>`);
 }
 
+function syncDemoTools() {
+  const tools = document.getElementById("demo-tools");
+  if (!tools) return;
+  const { parts } = route();
+  const on = parts[0] === "kb" && state.mode === "offline";
+  tools.hidden = !on;
+  tools.classList.toggle("is-on", on);
+  document.body.classList.toggle("is-demo-city", on);
+  tools.innerHTML = on ? pinSwitch() : "";
+}
+
 function paint(opts = {}) {
   const prev = stage.querySelector(".page");
   const y = prev ? prev.scrollTop : 0;
@@ -850,6 +867,7 @@ function paint(opts = {}) {
     if (!snaps.main) {
       stage.innerHTML = `<main class="page is-front"></main>`;
       bar.innerHTML = "";
+      syncDemoTools();
       return;
     }
     showCashback();
@@ -866,6 +884,7 @@ function paint(opts = {}) {
     realMap.remove();
     realMap = null;
   }
+  syncDemoTools();
 }
 
 function toggleFav(id) {
@@ -952,6 +971,12 @@ function onClick(e) {
       toast("Адрес можно уточнить на карте");
       return;
     }
+    if (act === "hide-pins") {
+      state.hidePins = !state.hidePins;
+      persist();
+      paint({ keep: true });
+      return;
+    }
     if (act === "map-zone") {
       const next = `#/zone/${actEl.dataset.zone}`;
       if (location.hash !== next) history.replaceState(null, "", next);
@@ -1015,6 +1040,7 @@ function onInput(e) {
 }
 
 document.getElementById("app").addEventListener("click", onClick);
+document.getElementById("demo-tools").addEventListener("click", onClick);
 document.getElementById("app").addEventListener("input", onInput);
 window.addEventListener("hashchange", () => paint());
 
