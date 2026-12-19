@@ -1086,7 +1086,7 @@ function syncDemoTools() {
   tools.hidden = !on;
   tools.classList.toggle("is-on", on);
   document.body.classList.toggle("is-demo-city", on);
-  tools.innerHTML = on ? `${offline ? pinSwitch() : ""}${touchSwitch()}` : "";
+  tools.innerHTML = on ? `${offline ? pinSwitch() : ""}${onRoute ? touchSwitch() : ""}` : "";
 }
 
 function paint(opts = {}) {

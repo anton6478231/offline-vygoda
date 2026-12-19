@@ -217,11 +217,11 @@
 @media (max-width: 720px) {
   body.is-demo-city {
     background: #e6e8ee;
-    padding-top: 108px;
+    padding-top: 48px;
   }
 
   body.is-demo-city #app {
-    height: calc(100dvh - 108px);
+    height: calc(100dvh - 48px);
   }
 
   #demo-tools.is-on {
@@ -598,12 +598,12 @@
 }
 
 @media (max-width: 720px) {
-  body.is-demo-city:has(.ov-pin-switch) {
-    padding-top: 148px;
+  body.is-demo-city:has(.ov-touch-demo) {
+    padding-top: 108px;
   }
 
-  body.is-demo-city:has(.ov-pin-switch) #app {
-    height: calc(100dvh - 148px);
+  body.is-demo-city:has(.ov-touch-demo) #app {
+    height: calc(100dvh - 108px);
   }
 
   .ov-touch-demo {
