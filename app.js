@@ -88,6 +88,9 @@ const state = {
   draft: { when: "tomorrow", where: "home", why: "walk", push: true },
   query: "",
   hidePins: false,
+  routeTouch: null,
+  routeZone: "all",
+  routePick: 0,
   ...saved,
 };
 state.favs = Array.isArray(state.favs) ? state.favs : [];
@@ -103,6 +106,9 @@ function persist() {
     event: state.event,
     routeSaved: state.routeSaved,
     draft: state.draft,
+    routeTouch: state.routeTouch,
+    routeZone: state.routeZone,
+    routePick: state.routePick,
   }));
 }
 state.hidePins = false;
@@ -497,16 +503,24 @@ function pointsWord(n) {
 }
 
 const geoUser = [55.7654, 37.6048];
+const geoWork = { name: "Работа", lat: 55.7722, lng: 37.6142 };
+const geoHome = { name: "Дом", lat: 55.7578, lng: 37.5996 };
+const routeTouches = [
+  { id: "atm", name: "Банкомат, Лесная", lat: 55.7708, lng: 37.6082 },
+  { id: "terminal", name: "Терминал, Тверская", lat: 55.7672, lng: 37.5988 },
+  { id: "card", name: "Оплата картой, Пятёрочка", lat: 55.7664, lng: 37.6002 },
+  { id: "qr", name: "QR, Surf Coffee", lat: 55.7732, lng: 37.5962 },
+];
 const geoPins = [
-  { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", lat: 55.7672, lng: 37.5988, store: "pyaterochka" },
-  { zone: "grocery", name: "Магнит", go: "/store/magnit", logo: "magnit", lat: 55.7708, lng: 37.6082, store: "magnit" },
-  { zone: "grocery", name: "Магнит", go: "/store/magnit2", logo: "magnit", lat: 55.7634, lng: 37.6012, store: "magnit2" },
-  { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", logo: "vkusvill", lat: 55.7616, lng: 37.5974, store: "vkusvill" },
-  { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", logo: "perekrestok", lat: 55.7608, lng: 37.6104, store: "perekrestok" },
-  { zone: "food", name: "Surf Coffee", go: "/place/surf", logo: "surf", lat: 55.7732, lng: 37.5962, cash: "Кэшбэк 7%" },
-  { zone: "food", name: "Додо", go: "/place/dodo", logo: "dodo", lat: 55.7648, lng: 37.6128, cash: "Кэшбэк 7%" },
-  { zone: "health", name: "36,6", go: "/place/home-pharm", logo: "366", lat: 55.7688, lng: 37.5948, cash: "Кэшбэк 3%" },
-  { zone: "fun", name: "Каро", go: "/place/route-karo", logo: "karo", lat: 55.7584, lng: 37.6046, cash: "Кэшбэк 5%" },
+  { zone: "grocery", name: "Пятёрочка", via: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", lat: 55.7672, lng: 37.5988, store: "pyaterochka" },
+  { zone: "grocery", name: "Магнит", via: "Магнит, Лесная", go: "/store/magnit", logo: "magnit", lat: 55.7708, lng: 37.6082, store: "magnit" },
+  { zone: "grocery", name: "Магнит", via: "Магнит, Кудринская", go: "/store/magnit2", logo: "magnit", lat: 55.7634, lng: 37.6012, store: "magnit2" },
+  { zone: "grocery", name: "ВкусВилл", via: "ВкусВилл", go: "/store/vkusvill", logo: "vkusvill", lat: 55.7616, lng: 37.5974, store: "vkusvill" },
+  { zone: "grocery", name: "Перекрёсток", via: "Перекрёсток", go: "/store/perekrestok", logo: "perekrestok", lat: 55.7608, lng: 37.6104, store: "perekrestok" },
+  { zone: "food", name: "Surf Coffee", via: "Surf Coffee", go: "/place/surf", logo: "surf", lat: 55.7732, lng: 37.5962, cash: "Кэшбэк 7%" },
+  { zone: "food", name: "Додо", via: "Додо", go: "/place/dodo", logo: "dodo", lat: 55.7648, lng: 37.6128, cash: "Кэшбэк 7%" },
+  { zone: "health", name: "36,6", via: "36,6", go: "/place/home-pharm", logo: "366", lat: 55.7688, lng: 37.5948, cash: "Кэшбэк 3%" },
+  { zone: "fun", name: "Каро", via: "Каро", go: "/place/route-karo", logo: "karo", lat: 55.7584, lng: 37.6046, cash: "Кэшбэк 5%" },
 ];
 
 let realMap = null;
@@ -527,14 +541,81 @@ function pinSwitch() {
   return `<button type="button" class="ov-pin-switch tap" data-act="hide-pins" aria-pressed="${state.hidePins}"><span>Скрыть пины</span><i></i></button>`;
 }
 
-function geoPinHtml(pin) {
+function routeStart() {
+  const touch = routeTouches.find((item) => item.id === state.routeTouch);
+  if (touch) return { ...touch, kind: "touch" };
+  return { ...geoWork, kind: "work" };
+}
+
+function startLabel() {
+  const start = routeStart();
+  return start.kind === "touch" ? `Старт: ${start.name}` : "Старт: работа";
+}
+
+function distPoint(a, b) {
+  const lat = (a.lat ?? a[0]) - (b.lat ?? b[0]);
+  const lng = (a.lng ?? a[1]) - (b.lng ?? b[1]);
+  return Math.hypot(lat, lng);
+}
+
+function distToSegment(pin, start, home) {
+  const ax = start.lng;
+  const ay = start.lat;
+  const bx = home.lng;
+  const by = home.lat;
+  const px = pin.lng;
+  const py = pin.lat;
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+function buildRoutes(zone) {
+  const start = routeStart();
+  const pins = geoPins
+    .filter((pin) => zone === "all" || pin.zone === zone)
+    .filter((pin) => distPoint(pin, start) > 0.00035)
+    .slice()
+    .sort((a, b) => distToSegment(a, start, geoHome) - distToSegment(b, start, geoHome));
+  const bend = {
+    lat: (start.lat + geoHome.lat) / 2 + 0.0011,
+    lng: (start.lng + geoHome.lng) / 2 - 0.0014,
+  };
+  const routes = [{
+    id: "direct",
+    title: "Прямой домой",
+    points: [[start.lat, start.lng], [bend.lat, bend.lng], [geoHome.lat, geoHome.lng]],
+  }];
+  pins.slice(0, 2).forEach((pin) => {
+    routes.push({
+      id: pin.go,
+      title: `Через ${pin.via || pin.name}`,
+      pin,
+      points: [[start.lat, start.lng], [pin.lat, pin.lng], [geoHome.lat, geoHome.lng]],
+    });
+  });
+  return routes;
+}
+
+function touchSwitch() {
+  const options = [{ id: "", name: "Работа" }, ...routeTouches];
+  return `<div class="ov-touch-demo">
+    <b>${startLabel()}</b>
+    <small>Недавнее касание</small>
+    <div class="ov-touch-list">${options.map((item) => `<button type="button" class="tap${(item.id || null) === (state.routeTouch || null) || (!item.id && !state.routeTouch) ? " is-on" : ""}" data-act="route-touch" data-id="${item.id}">${item.name}</button>`).join("")}</div>
+  </div>`;
+}
+
+function geoPinHtml(pin, compact = false, via = false) {
   const count = pin.store ? countOf(pin.store) : 0;
   const sub = pin.store ? `${count} ${goodsWord(count)}` : pin.cash;
   const subClass = pin.store ? "is-goods" : "";
-  return `<button type="button" class="ov-geo-pin tap" data-go="${pin.go}" aria-label="${pin.name}, ${sub}"><img src="assets/logos/${pin.logo}.png" alt="" draggable="false"><span><b>${pin.name}</b><small class="${subClass}">${sub}</small></span></button>`;
+  return `<button type="button" class="ov-geo-pin tap${compact ? " is-compact" : ""}${via ? " is-via" : ""}" data-go="${pin.go}" aria-label="${pin.name}, ${sub}"><img src="assets/logos/${pin.logo}.png" alt="" draggable="false"><span><b>${pin.name}</b><small class="${subClass}">${sub}</small></span></button>`;
 }
 
-function realMapShell(active) {
+function realMapShell(active, routeMode = false) {
   const filters = [
     { id: "all", title: "Все" },
     { id: "grocery", title: "Продукты" },
@@ -543,14 +624,20 @@ function realMapShell(active) {
     { id: "fun", title: "Развлечения" },
   ];
   const chips = filters.map((item) => `<button type="button" class="ov-map-chip tap${item.id === active ? " is-on" : ""}" data-act="map-zone" data-zone="${item.id}" aria-pressed="${item.id === active}">${item.title}</button>`).join("");
-  return `<div class="ov-realmap-shell">
-    <div id="realmap" class="ov-realmap" data-zone="${active}"></div>
+  const routes = routeMode ? buildRoutes(active) : [];
+  const pick = Math.min(state.routePick || 0, Math.max(routes.length - 1, 0));
+  const routeUi = routeMode ? `
+    <div class="ov-route-status">${startLabel()} → Дом</div>
+    <div class="ov-route-picks" role="tablist" aria-label="Маршруты домой">${routes.map((item, index) => `<button type="button" class="ov-route-pick tap${index === pick ? " is-on" : ""}" data-act="route-pick" data-index="${index}">${item.title}</button>`).join("")}</div>` : "";
+  return `<div class="ov-realmap-shell${routeMode ? " is-route" : ""}">
+    <div id="realmap" class="ov-realmap" data-zone="${active}" data-route="${routeMode ? "1" : "0"}"></div>
     <div class="ov-map-filters" role="tablist" aria-label="Категория на карте">${chips}</div>
     <div class="ov-map-tools">
       <button type="button" class="tap" data-act="map-zoom" data-dir="1" aria-label="Приблизить">+</button>
       <button type="button" class="tap" data-act="map-zoom" data-dir="-1" aria-label="Отдалить">−</button>
       <button type="button" class="tap ov-map-locate" data-act="map-locate" aria-label="Моё местоположение"></button>
     </div>
+    ${routeUi}
     <button type="button" class="ov-map-addr tap" data-act="map-addr">Уточнить адрес</button>
   </div>`;
 }
@@ -563,23 +650,62 @@ function mountRealMap() {
   const el = document.getElementById("realmap");
   if (!el || !window.L) return;
   const zone = el.dataset.zone || "all";
+  const routeMode = el.dataset.route === "1";
   const pins = geoPins.filter((pin) => zone === "all" || pin.zone === zone);
+  const routes = routeMode ? buildRoutes(zone) : [];
+  const viaIds = new Set(routes.map((item) => item.pin && item.pin.go).filter(Boolean));
   realMap = L.map(el, { zoomControl: false, attributionControl: true }).setView(geoUser, 15);
   L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     maxZoom: 18,
   }).addTo(realMap);
-  L.circleMarker(geoUser, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f80ed", fillOpacity: 1 }).addTo(realMap);
+  if (!routeMode) {
+    L.circleMarker(geoUser, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f80ed", fillOpacity: 1 }).addTo(realMap);
+  }
   pins.forEach((pin) => {
     const icon = L.divIcon({
       className: "ov-geo-wrap",
-      html: geoPinHtml(pin),
-      iconSize: [156, 48],
-      iconAnchor: [20, 48],
+      html: geoPinHtml(pin, routeMode, viaIds.has(pin.go)),
+      iconSize: routeMode ? [128, 40] : [156, 48],
+      iconAnchor: routeMode ? [16, 40] : [20, 48],
     });
     L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(realMap);
   });
-  if (pins.length) {
+  if (routeMode) {
+    const start = routeStart();
+    const pick = Math.min(state.routePick || 0, routes.length - 1);
+    if (!realMap.getPane("routes")) {
+      realMap.createPane("routes");
+      realMap.getPane("routes").style.zIndex = 640;
+    }
+    routes.forEach((item, index) => {
+      if (index === pick) return;
+      L.polyline(item.points, { pane: "routes", color: "#fff", weight: 7, opacity: 0.95, interactive: false }).addTo(realMap);
+      L.polyline(item.points, { pane: "routes", color: "#5c6370", weight: 3, opacity: 0.9, dashArray: "7 8", interactive: false }).addTo(realMap);
+    });
+    if (routes[pick]) {
+      L.polyline(routes[pick].points, { pane: "routes", color: "#fff", weight: 10, opacity: 0.98, interactive: false }).addTo(realMap);
+      L.polyline(routes[pick].points, { pane: "routes", color: "#1c1c1c", weight: 5, opacity: 0.96, interactive: false }).addTo(realMap);
+    }
+    const label = (text, kind) => L.divIcon({
+      className: "ov-route-wrap",
+      html: `<span class="ov-route-mark is-${kind}">${text}</span>`,
+      iconSize: [92, 28],
+      iconAnchor: kind === "start" ? [46, 32] : [46, -4],
+    });
+    L.marker([start.lat, start.lng], { icon: label(start.kind === "touch" ? "Касание" : "Работа", "start"), keyboard: false, zIndexOffset: 1200 }).addTo(realMap);
+    L.marker([geoHome.lat, geoHome.lng], { icon: label("Дом", "home"), keyboard: false, zIndexOffset: 1200 }).addTo(realMap);
+    const bounds = L.latLngBounds([
+      [start.lat, start.lng],
+      [geoHome.lat, geoHome.lng],
+      ...pins.map((pin) => [pin.lat, pin.lng]),
+    ]);
+    realMap.fitBounds(bounds, {
+      paddingTopLeft: [28, 108],
+      paddingBottomRight: [64, 138],
+      maxZoom: 15,
+    });
+  } else if (pins.length) {
     const bounds = L.latLngBounds([geoUser, ...pins.map((pin) => [pin.lat, pin.lng])]);
     realMap.fitBounds(bounds.pad(0.42), { maxZoom: 15 });
   }
@@ -621,7 +747,7 @@ function offlineFeed() {
   const goods = products.filter((p) => p.store === shop.id);
   const actions = [
     ["/zone/grocery", "food", "#fff1e5", "Я в магазине"],
-    ["/scenario/home", "location", "#e7f0ff", "Еду домой"],
+    ["/route/home", "location", "#e7f0ff", "Еду домой"],
     ["/scenario/poster", "gift", "#f3e8ff", "У афиши"],
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
   ];
@@ -717,6 +843,16 @@ function subView(parts) {
     if (!active) return missing();
     bar.innerHTML = pickBar();
     stage.innerHTML = page(realMapShell(active), "is-map is-realmap");
+    return;
+  }
+  if (a === "route") {
+    const active = ["all", "grocery", "food", "health", "fun"].includes(state.routeZone) ? state.routeZone : "all";
+    bar.innerHTML = `<header class="appbar is-solid is-pick"><div class="appbar-controls">
+      <div class="appbar-left"><button type="button" class="tap appbar-btn glass" aria-label="Назад" data-kind="back"><span class="ico is-inline" style="height:24px;width:24px"><img src="assets/inline/10.svg" alt="" draggable="false"></span></button><span class="ov-kicker">Еду домой</span></div>
+      <div class="appbar-center"></div>
+      <div class="appbar-right"></div>
+    </div></header>`;
+    stage.innerHTML = page(realMapShell(active, true), "is-map is-realmap");
     return;
   }
   if (a === "store") {
@@ -862,11 +998,13 @@ function syncDemoTools() {
   const tools = document.getElementById("demo-tools");
   if (!tools) return;
   const { parts } = route();
-  const on = parts[0] === "kb" && state.mode === "offline";
+  const offline = parts[0] === "kb" && state.mode === "offline";
+  const onRoute = parts[0] === "route";
+  const on = offline || onRoute;
   tools.hidden = !on;
   tools.classList.toggle("is-on", on);
   document.body.classList.toggle("is-demo-city", on);
-  tools.innerHTML = on ? pinSwitch() : "";
+  tools.innerHTML = on ? `${offline ? pinSwitch() : ""}${touchSwitch()}` : "";
 }
 
 function paint(opts = {}) {
@@ -893,7 +1031,7 @@ function paint(opts = {}) {
     if (next) next.scrollTop = y;
   }
   if (!opts.keep && parts[0] === "search") stage.querySelector(".ov-search")?.focus();
-  if (parts[0] === "zone") mountRealMap();
+  if (parts[0] === "zone" || parts[0] === "route") mountRealMap();
   else if (realMap) {
     realMap.remove();
     realMap = null;
@@ -979,7 +1117,21 @@ function onClick(e) {
       return;
     }
     if (act === "map-locate" && realMap) {
-      realMap.setView(geoUser, 15);
+      const start = route().parts[0] === "route" ? routeStart() : null;
+      realMap.setView(start ? [start.lat, start.lng] : geoUser, 15);
+      return;
+    }
+    if (act === "route-touch") {
+      state.routeTouch = actEl.dataset.id || null;
+      state.routePick = 0;
+      persist();
+      paint();
+      return;
+    }
+    if (act === "route-pick") {
+      state.routePick = Number(actEl.dataset.index || 0);
+      persist();
+      paint();
       return;
     }
     if (act === "map-addr") {
@@ -993,6 +1145,13 @@ function onClick(e) {
       return;
     }
     if (act === "map-zone") {
+      if (route().parts[0] === "route") {
+        state.routeZone = actEl.dataset.zone;
+        state.routePick = 0;
+        persist();
+        paint();
+        return;
+      }
       const next = `#/zone/${actEl.dataset.zone}`;
       if (location.hash !== next) history.replaceState(null, "", next);
       paint();
