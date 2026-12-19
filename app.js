@@ -499,14 +499,14 @@ let realMap = null;
 
 function districtMap() {
   const marks = [
-    { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 34 },
-    { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 72, y: 22 },
-    { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 52 },
-    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 64, y: 78 },
+    { id: "grocery", title: "Продукты", cash: "Кэшбэк до 90%", logo: "pyaterochka", x: 30, y: 22 },
+    { id: "food", title: "Еда", cash: "Кэшбэк 7%", logo: "surf", x: 76, y: 11 },
+    { id: "health", title: "Здоровье", cash: "Кэшбэк 3%", logo: "366", x: 70, y: 58 },
+    { id: "fun", title: "Развлечения", cash: "Кэшбэк 5%", logo: "karo", x: 46, y: 86 },
   ];
-  const hits = marks.map((mark) => `<button type="button" class="ov-zone-hit tap is-${mark.id}" data-go="/zone/${mark.id}" aria-label="${mark.title}"></button>`).join("");
-  const pins = marks.map((mark) => `<button type="button" class="ov-pin tap" style="left:${mark.x}%;top:${mark.y}%" data-go="/zone/${mark.id}" aria-label="${mark.title}, ${mark.cash}"><span class="ov-pin-logo"><img src="assets/logos/${mark.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${mark.title}</b><small>${mark.cash}</small></span></button>`).join("");
-  return `<div class="ov-district"><img src="assets/iso-city-map.jpg" alt="Район с зонами кэшбэка"><div class="ov-district-zones">${hits}</div><div class="ov-street-pins">${pins}</div></div>`;
+  const hits = marks.map((mark) => `<button type="button" class="ov-zone-hit tap is-${mark.id}" data-go="/zone/${mark.id}" aria-label="Открыть зону ${mark.title}"></button>`).join("");
+  const pins = marks.map((mark) => `<button type="button" class="ov-pin tap" style="left:${mark.x}%;top:${mark.y}%" data-go="/zone/${mark.id}" aria-label="${mark.title}, ${mark.cash}"><span class="ov-pin-logo"><img src="assets/logos/${mark.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${mark.title}</b><small>${mark.cash}</small></span><span class="ov-pin-go" aria-hidden="true"></span></button>`).join("");
+  return `<div class="ov-district"><img src="assets/iso-city-zones.jpg" alt="Район с зонами кэшбэка"><div class="ov-district-zones">${hits}</div><div class="ov-street-pins">${pins}</div></div>`;
 }
 
 function geoPinHtml(pin) {
