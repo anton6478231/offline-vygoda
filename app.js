@@ -1,12 +1,19 @@
 const KEY = "offline-vygoda";
-const ICON = "https://shvedart.ru/kb-new-people/assets/icons/";
+const ICONS = {
+  food: "assets/inline/14.svg",
+  location: "assets/inline/24.svg",
+  gift: "assets/inline/02.svg",
+  edit: "assets/inline/15.svg",
+  "chevron-right": "assets/inline/23.svg",
+  "heart-outline": "assets/inline/11.svg",
+};
 
 const logos = {
-  pyaterochka: "https://shvedart.ru/kb-new-people/assets/img/gorod/pyaterochka.png",
-  magnit: "https://bms-logo-prod.tbank-online.com/general_logo/magnit.png",
-  vkusvill: "https://bms-logo-prod.tbank-online.com/general_logo/vkusvill.png",
-  perekrestok: "https://bms-logo-prod.tbank-online.com/general_logo/perekrestok.png",
-  samokat: "https://shvedart.ru/kb-new-people/assets/img/gorod/samokat.png",
+  pyaterochka: "assets/logos/pyaterochka.png",
+  magnit: "assets/logos/magnit.png",
+  vkusvill: "assets/logos/vkusvill.png",
+  perekrestok: "assets/logos/perekrestok.png",
+  samokat: "assets/logos/samokat.svg",
 };
 
 const zones = [
@@ -150,7 +157,7 @@ function shelfSwitch(list, current) {
 }
 
 function ico(name, size) {
-  return `<img src="${ICON}${name}.svg" alt="" width="${size}" height="${size}" draggable="false">`;
+  return `<img src="${ICONS[name]}" alt="" width="${size}" height="${size}" draggable="false">`;
 }
 function logo(id) {
   return `<img class="ov-logo" src="${logos[id] || logos.pyaterochka}" alt="" draggable="false">`;

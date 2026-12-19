@@ -852,6 +852,14 @@
   border-radius: 22px;
   display: grid;
   place-items: center;
+  color: #333;
+}
+
+.ov-tile-ico img,
+.ov-iconbtn img,
+.ov-plan img,
+.nav-action-icon img {
+  display: block;
 }
 
 .ov-shops .hscroll > .ov-store {
@@ -1029,7 +1037,7 @@
   height: 180px;
   margin: 0 16px;
   border-radius: 24px;
-  background: #d7efc4 url("https://shvedart.ru/kb-new-people/assets/img/district/district-map.png") right center / auto 100% no-repeat;
+  background: #d7efc4 url("assets/iso-city-paths.jpg") center / cover no-repeat;
   box-shadow: var(--shadow-card);
 }
 
