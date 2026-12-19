@@ -485,18 +485,17 @@ function pointsWord(n) {
 
 function streetMap(active) {
   const pins = [
-    { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", x: 28, y: 22 },
-    { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", x: 55, y: 30 },
-    { zone: "grocery", name: "Магнит", go: "/store/magnit", x: 74, y: 46 },
-    { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", x: 46, y: 70, tone: "green" },
-    { zone: "food", name: "Surf Coffee", go: "/place/surf", x: 70, y: 24, edge: "end" },
-    { zone: "food", name: "Додо", go: "/place/dodo", x: 60, y: 56 },
-    { zone: "health", name: "36,6", go: "/place/home-pharm", x: 30, y: 62 },
-    { zone: "fun", name: "Каро", go: "/place/route-karo", x: 58, y: 80 },
+    { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", cash: "Кэшбэк до 30%", x: 28, y: 28 },
+    { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", logo: "vkusvill", cash: "Кэшбэк до 90%", x: 68, y: 24 },
+    { zone: "grocery", name: "Магнит", go: "/store/magnit", logo: "magnit", cash: "Кэшбэк до 50%", x: 72, y: 54 },
+    { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", logo: "perekrestok", cash: "Кэшбэк до 5 000 ₽", x: 34, y: 70 },
+    { zone: "food", name: "Surf Coffee", go: "/place/surf", logo: "surf", cash: "Кэшбэк 7%", x: 62, y: 32 },
+    { zone: "food", name: "Додо", go: "/place/dodo", logo: "dodo", cash: "Кэшбэк 7%", x: 36, y: 64 },
+    { zone: "health", name: "36,6", go: "/place/home-pharm", logo: "366", cash: "Кэшбэк 3%", x: 50, y: 48 },
+    { zone: "fun", name: "Каро", go: "/place/route-karo", logo: "karo", cash: "Кэшбэк 5%", x: 50, y: 52 },
   ].filter((pin) => active === "all" || pin.zone === active);
-  const mark = `<svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1.2C8.1 1.2 1.6 7.7 1.6 15.7 1.6 26.6 16 40.8 16 40.8s14.4-14.2 14.4-25.1C30.4 7.7 23.9 1.2 16 1.2z"/><circle cx="16" cy="15.2" r="6" fill="#fff"/></svg>`;
-  const buttons = pins.map((pin) => `<button type="button" class="ov-pin tap is-${pin.zone}${pin.tone ? ` is-${pin.tone}` : ""}${pin.edge ? ` is-${pin.edge}` : ""}" style="left:${pin.x}%;top:${pin.y}%" data-go="${pin.go}" aria-label="${pin.name}"><span class="ov-pin-mark">${mark}</span><b>${pin.name}</b></button>`).join("");
-  return `<div class="ov-street"><img src="assets/store-map.jpg" alt="Карта магазинов рядом"><div class="ov-street-pins">${buttons}</div></div>`;
+  const buttons = pins.map((pin) => `<button type="button" class="ov-pin tap" style="left:${pin.x}%;top:${pin.y}%" data-go="${pin.go}" aria-label="${pin.name}, ${pin.cash}"><span class="ov-pin-logo"><img src="assets/logos/${pin.logo}.png" alt="" draggable="false"></span><span class="ov-pin-text"><b>${pin.name}</b><small>${pin.cash}</small></span></button>`).join("");
+  return `<div class="ov-street"><img src="assets/iso-city-map.jpg" alt="Карта магазинов рядом"><div class="ov-street-pins">${buttons}</div></div>`;
 }
 
 function zonePoints(id) {
