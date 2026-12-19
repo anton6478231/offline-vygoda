@@ -139,6 +139,12 @@
   box-shadow: var(--shadow-card);
 }
 
+.ov-district-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .ov-district > img {
   display: block;
   width: 100%;

@@ -614,7 +614,10 @@ function offlineFeed() {
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
   ];
   return `
-    <div class="ov-block">${districtMap()}</div>
+    <div class="ov-block ov-district-block">
+      ${districtMap()}
+      <button type="button" class="tap btn btn-l btn-primary" data-go="/zone/all">Открыть карту</button>
+    </div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
       ${shelfSwitch(fav, shop)}
       <p class="ov-shelf-addr">${shop.addr}</p>
