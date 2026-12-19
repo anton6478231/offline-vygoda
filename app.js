@@ -615,7 +615,7 @@ function offlineFeed() {
   const shop = activeStore();
   const goods = products.filter((p) => p.store === shop.id);
   const actions = [
-    ["/scenario/instore", "food", "#fff1e5", "Я в магазине"],
+    ["/zone/grocery", "food", "#fff1e5", "Я в магазине"],
     ["/scenario/home", "location", "#e7f0ff", "Еду домой"],
     ["/scenario/poster", "gift", "#f3e8ff", "У афиши"],
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
