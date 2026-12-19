@@ -579,24 +579,81 @@ function buildRoutes(zone) {
     .filter((pin) => distPoint(pin, start) > 0.00035)
     .slice()
     .sort((a, b) => distToSegment(a, start, geoHome) - distToSegment(b, start, geoHome));
-  const bend = {
-    lat: (start.lat + geoHome.lat) / 2 + 0.0011,
-    lng: (start.lng + geoHome.lng) / 2 - 0.0014,
-  };
   const routes = [{
     id: "direct",
     title: "Прямой домой",
-    points: [[start.lat, start.lng], [bend.lat, bend.lng], [geoHome.lat, geoHome.lng]],
+    stops: [start, geoHome],
   }];
   pins.slice(0, 2).forEach((pin) => {
     routes.push({
       id: pin.go,
       title: `Через ${pin.via || pin.name}`,
       pin,
-      points: [[start.lat, start.lng], [pin.lat, pin.lng], [geoHome.lat, geoHome.lng]],
+      stops: [start, pin, geoHome],
     });
   });
   return routes;
+}
+
+const streetCache = new Map();
+let routeDrawToken = 0;
+
+function pointKey(point) {
+  return `${Number(point.lat).toFixed(5)},${Number(point.lng).toFixed(5)}`;
+}
+
+async function streetPath(stops) {
+  const key = stops.map(pointKey).join("|");
+  if (streetCache.has(key)) return streetCache.get(key);
+  const path = stops.map((point) => `${point.lng},${point.lat}`).join(";");
+  const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${path}?overview=full&geometries=geojson`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("route");
+  const data = await res.json();
+  const coords = data.routes?.[0]?.geometry?.coordinates;
+  if (!coords || coords.length < 2) throw new Error("route");
+  const latlngs = coords.map(([lng, lat]) => [lat, lng]);
+  streetCache.set(key, latlngs);
+  return latlngs;
+}
+
+function nearestStreetPoint(pin, street) {
+  let best = street[0];
+  let bestDist = Infinity;
+  street.forEach((point) => {
+    const dist = distPoint(pin, { lat: point[0], lng: point[1] });
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = point;
+    }
+  });
+  return best;
+}
+
+function pinSide(pin, street, map) {
+  let side = "right";
+  if (street && street.length) {
+    const near = nearestStreetPoint(pin, street);
+    side = pin.lng < near[1] ? "left" : "right";
+  }
+  if (!map) return side;
+  const point = map.latLngToContainerPoint([pin.lat, pin.lng]);
+  const room = 148;
+  if (side === "left" && point.x < room) return "right";
+  if (side === "right" && point.x > map.getSize().x - room) return "left";
+  return side;
+}
+
+function pinIcon(pin, compact, via, side) {
+  const html = `<div class="ov-geo-side is-${side}"><i class="ov-geo-dot"></i>${geoPinHtml(pin, compact, via)}</div>`;
+  const width = compact ? 150 : 176;
+  const height = compact ? 40 : 48;
+  return L.divIcon({
+    className: "ov-geo-wrap",
+    html,
+    iconSize: [width, height],
+    iconAnchor: side === "left" ? [width - 6, height / 2] : [6, height / 2],
+  });
 }
 
 function touchSwitch() {
@@ -662,36 +719,25 @@ function mountRealMap() {
   if (!routeMode) {
     L.circleMarker(geoUser, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f80ed", fillOpacity: 1 }).addTo(realMap);
   }
-  pins.forEach((pin) => {
-    const icon = L.divIcon({
-      className: "ov-geo-wrap",
-      html: geoPinHtml(pin, routeMode, viaIds.has(pin.go)),
-      iconSize: routeMode ? [128, 40] : [156, 48],
-      iconAnchor: routeMode ? [16, 40] : [20, 48],
-    });
-    L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(realMap);
+  const pinMarkers = pins.map((pin) => {
+    const icon = routeMode
+      ? pinIcon(pin, true, viaIds.has(pin.go), "right")
+      : L.divIcon({
+        className: "ov-geo-wrap",
+        html: geoPinHtml(pin),
+        iconSize: [156, 48],
+        iconAnchor: [20, 48],
+      });
+    return L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(realMap);
   });
   if (routeMode) {
     const start = routeStart();
     const pick = Math.min(state.routePick || 0, routes.length - 1);
-    if (!realMap.getPane("routes")) {
-      realMap.createPane("routes");
-      realMap.getPane("routes").style.zIndex = 640;
-    }
-    routes.forEach((item, index) => {
-      if (index === pick) return;
-      L.polyline(item.points, { pane: "routes", color: "#fff", weight: 7, opacity: 0.95, interactive: false }).addTo(realMap);
-      L.polyline(item.points, { pane: "routes", color: "#5c6370", weight: 3, opacity: 0.9, dashArray: "7 8", interactive: false }).addTo(realMap);
-    });
-    if (routes[pick]) {
-      L.polyline(routes[pick].points, { pane: "routes", color: "#fff", weight: 10, opacity: 0.98, interactive: false }).addTo(realMap);
-      L.polyline(routes[pick].points, { pane: "routes", color: "#1c1c1c", weight: 5, opacity: 0.96, interactive: false }).addTo(realMap);
-    }
     const label = (text, kind) => L.divIcon({
       className: "ov-route-wrap",
       html: `<span class="ov-route-mark is-${kind}">${text}</span>`,
       iconSize: [92, 28],
-      iconAnchor: kind === "start" ? [46, 32] : [46, -4],
+      iconAnchor: kind === "start" ? [78, 28] : [46, -8],
     });
     L.marker([start.lat, start.lng], { icon: label(start.kind === "touch" ? "Касание" : "Работа", "start"), keyboard: false, zIndexOffset: 1200 }).addTo(realMap);
     L.marker([geoHome.lat, geoHome.lng], { icon: label("Дом", "home"), keyboard: false, zIndexOffset: 1200 }).addTo(realMap);
@@ -705,11 +751,47 @@ function mountRealMap() {
       paddingBottomRight: [64, 138],
       maxZoom: 15,
     });
+    const token = ++routeDrawToken;
+    const map = realMap;
+    drawStreetRoutes(map, routes, pick, token, pins, pinMarkers, viaIds);
   } else if (pins.length) {
     const bounds = L.latLngBounds([geoUser, ...pins.map((pin) => [pin.lat, pin.lng])]);
     realMap.fitBounds(bounds.pad(0.42), { maxZoom: 15 });
   }
   setTimeout(() => realMap && realMap.invalidateSize(), 60);
+}
+
+async function drawStreetRoutes(map, routes, pick, token, pins, pinMarkers, viaIds) {
+  try {
+    await Promise.all(routes.map(async (item) => {
+      item.street = await streetPath(item.stops);
+    }));
+  } catch {
+    if (token === routeDrawToken && realMap === map) toast("Не удалось проложить маршрут по улицам");
+    return;
+  }
+  if (token !== routeDrawToken || realMap !== map) return;
+  const selected = routes[pick] && routes[pick].street;
+  const streetPoints = routes.flatMap((item) => item.street || []);
+  if (streetPoints.length) {
+    map.fitBounds(L.latLngBounds(streetPoints), {
+      paddingTopLeft: [92, 108],
+      paddingBottomRight: [92, 138],
+      maxZoom: 15,
+    });
+  }
+  pins.forEach((pin, index) => {
+    pinMarkers[index].setIcon(pinIcon(pin, true, viaIds.has(pin.go), pinSide(pin, selected, map)));
+  });
+  routes.forEach((item, index) => {
+    if (index === pick || !item.street) return;
+    L.polyline(item.street, { color: "#fff", weight: 7, opacity: 0.95, interactive: false }).addTo(map);
+    L.polyline(item.street, { color: "#5c6370", weight: 3, opacity: 0.9, dashArray: "7 8", interactive: false }).addTo(map);
+  });
+  if (selected) {
+    L.polyline(selected, { color: "#fff", weight: 10, opacity: 0.98, interactive: false }).addTo(map);
+    L.polyline(selected, { color: "#1c1c1c", weight: 5, opacity: 0.96, interactive: false }).addTo(map);
+  }
 }
 
 function streetMap(active) {

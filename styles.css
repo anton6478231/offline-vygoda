@@ -304,6 +304,27 @@
   border: 0;
 }
 
+.ov-geo-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.ov-geo-side.is-left {
+  flex-direction: row-reverse;
+}
+
+.ov-geo-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #1c1c1c;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 16, 36, 0.18);
+}
+
 .ov-geo-pin {
   display: flex;
   align-items: center;
