@@ -11,6 +11,7 @@ const ICONS = {
 const logos = {
   pyaterochka: "assets/logos/pyaterochka.png",
   magnit: "assets/logos/magnit.png",
+  magnit2: "assets/logos/magnit.png",
   vkusvill: "assets/logos/vkusvill.png",
   perekrestok: "assets/logos/perekrestok.png",
   samokat: "assets/logos/samokat.svg",
@@ -26,6 +27,7 @@ const zones = [
 const stores = [
   { id: "pyaterochka", name: "Пятёрочка", in: "в Пятёрочке", dist: "180 м", from: "от дома", zone: "grocery", addr: "Тверская, 12", until: "сегодня до 22:00" },
   { id: "magnit", name: "Магнит", in: "в Магните", dist: "640 м", from: "от дома", zone: "grocery", addr: "Лесная, 5", until: "сегодня до 23:00" },
+  { id: "magnit2", name: "Магнит", in: "в Магните", dist: "310 м", from: "от дома", zone: "grocery", addr: "Садовая-Кудринская, 8", until: "сегодня до 23:00" },
   { id: "vkusvill", name: "ВкусВилл", in: "во ВкусВилле", dist: "900 м", from: "по пути", zone: "grocery", addr: "Большая Никитская, 19", until: "сегодня до 22:00" },
   { id: "perekrestok", name: "Перекрёсток", in: "в Перекрёстке", dist: "1,2 км", from: "от работы", zone: "grocery", addr: "Пресненская наб., 2", until: "сегодня до 23:00" },
 ];
@@ -36,6 +38,8 @@ const products = [
   { id: "hochland", store: "pyaterochka", name: "Hochland «Для кулинарии»", cb: "30%", img: "https://ms-static-images.t-static.ru/partner-image780-7e6338cda6c546d99c8f366552408eea.png" },
   { id: "gold", store: "magnit", name: "GOLD в Чижике", cb: "до 50%", img: "https://ms-static-images.t-static.ru/partner-image780-901d10c75b0545198f10f40a196ea210.png" },
   { id: "bruto", store: "magnit", name: "Bruto", cb: "до 35%", img: "https://ms-static-images.t-static.ru/partner-image780-78ccb7970a7a49dfa7d551e776a6595f.png" },
+  { id: "magnit2-milk", store: "magnit2", name: "Молоко 3,2%", cb: "до 25%", img: "https://ms-static-images.t-static.ru/partner-image780-901d10c75b0545198f10f40a196ea210.png" },
+  { id: "magnit2-bread", store: "magnit2", name: "Хлеб бородинский", cb: "до 15%", img: "https://ms-static-images.t-static.ru/partner-image780-78ccb7970a7a49dfa7d551e776a6595f.png" },
   { id: "savushkin", store: "vkusvill", name: "Сырки «Савушкин»", cb: "90%", img: "https://ms-static-images.t-static.ru/partner-image780-5670dd774bef48829a1e3bcd5ce67955.png" },
   { id: "fit", store: "vkusvill", name: "PERFECT FIT", cb: "до 15%", img: "https://ms-static-images.t-static.ru/partner-image780-385c3b80662c466eb660dcb625d42126.png" },
   { id: "delonghi", store: "perekrestok", name: "Кофемашины Delonghi", cb: "5 000 ₽", img: "https://ms-static-images.t-static.ru/partner-image780-9b551778ec0c4d0884cbcadd778190d8.png" },
@@ -152,7 +156,7 @@ function shelfSwitch(list, current) {
   const items = list.length ? list : [current];
   return `<div class="ov-switch" role="tablist" aria-label="Магазины в подборке">${items.map((s) => {
     const on = s.id === current.id;
-    return `<button type="button" class="ov-switch-btn tap${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-act="shelf" data-id="${s.id}">${s.name}</button>`;
+    return `<button type="button" class="ov-switch-btn tap${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-act="shelf" data-id="${s.id}"><b>${s.name}</b><small>${s.addr}</small></button>`;
   }).join("")}</div>`;
 }
 
@@ -496,6 +500,7 @@ const geoUser = [55.7654, 37.6048];
 const geoPins = [
   { zone: "grocery", name: "Пятёрочка", go: "/store/pyaterochka", logo: "pyaterochka", lat: 55.7672, lng: 37.5988, store: "pyaterochka" },
   { zone: "grocery", name: "Магнит", go: "/store/magnit", logo: "magnit", lat: 55.7708, lng: 37.6082, store: "magnit" },
+  { zone: "grocery", name: "Магнит", go: "/store/magnit2", logo: "magnit", lat: 55.7634, lng: 37.6012, store: "magnit2" },
   { zone: "grocery", name: "ВкусВилл", go: "/store/vkusvill", logo: "vkusvill", lat: 55.7616, lng: 37.5974, store: "vkusvill" },
   { zone: "grocery", name: "Перекрёсток", go: "/store/perekrestok", logo: "perekrestok", lat: 55.7608, lng: 37.6104, store: "perekrestok" },
   { zone: "food", name: "Surf Coffee", go: "/place/surf", logo: "surf", lat: 55.7732, lng: 37.5962, cash: "Кэшбэк 7%" },
@@ -627,7 +632,6 @@ function offlineFeed() {
     </div>
     <section class="card ov-shelf" data-go="/store/${shop.id}">
       ${shelfSwitch(fav, shop)}
-      <p class="ov-shelf-addr">${shop.addr}</p>
       <div class="hscroll">${goods.map(productCard).join("")}</div>
       <div class="ov-shelf-more"><button type="button" class="tap btn btn-l btn-primary" data-go="/store/${shop.id}">Ещё выгода в магазине</button></div>
     </section>
@@ -894,6 +898,7 @@ function paint(opts = {}) {
     realMap.remove();
     realMap = null;
   }
+  stage.querySelector(".ov-switch-btn.is-on")?.scrollIntoView({ inline: "nearest", block: "nearest" });
   syncDemoTools();
 }
 
