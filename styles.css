@@ -540,12 +540,18 @@
   box-shadow: 0 4px 12px rgba(0, 16, 36, 0.18);
 }
 
-.ov-route-mark.is-home {
+.ov-route-mark.is-home,
+.ov-route-mark.is-event {
   background: #ffdd2d;
   color: #1c1c1c;
 }
 
-.ov-realmap-shell.is-route .ov-map-tools {
+.ov-route-mark.is-event {
+  min-width: 108px;
+}
+
+.ov-realmap-shell.is-route .ov-map-tools,
+.ov-realmap-shell.is-poster .ov-map-tools {
   top: 96px;
 }
 

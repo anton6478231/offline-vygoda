@@ -53,6 +53,8 @@ const places = [
   { id: "dodo", name: "Додо Пицца", meta: "510 м по пути", sub: "7% в зале", zone: "food", store: null },
   { id: "route-karo", name: "Каро Фильм", meta: "1,1 км по пути", sub: "Сеанс сегодня 20:10 · 5%", zone: "fun", store: null },
   { id: "home-pharm", name: "Аптека 36,6", meta: "260 м от дома", sub: "3% на чек", zone: "health", store: null },
+  { id: "poster-cafe", name: "Кофейня", meta: "220 м от Каро", sub: "7% в зале до 23:00", zone: "food", store: null },
+  { id: "poster-fun", name: "Карусель", meta: "340 м от Каро", sub: "Кэшбэк 5% на билет", zone: "fun", store: null },
 ];
 
 const whens = [
@@ -91,6 +93,7 @@ const state = {
   routeTouch: null,
   routeZone: "all",
   routePick: 0,
+  posterZone: "all",
   ...saved,
 };
 state.favs = Array.isArray(state.favs) ? state.favs : [];
@@ -109,6 +112,7 @@ function persist() {
     routeTouch: state.routeTouch,
     routeZone: state.routeZone,
     routePick: state.routePick,
+    posterZone: state.posterZone,
   }));
 }
 state.hidePins = false;
@@ -523,6 +527,18 @@ const geoPins = [
   { zone: "fun", name: "Каро", via: "Каро", go: "/place/route-karo", logo: "karo", lat: 55.7584, lng: 37.6046, cash: "Кэшбэк 5%" },
 ];
 
+const posterEvent = {
+  name: "Каро Фильм",
+  ticket: "Каро · 20:10",
+  go: "/place/route-karo",
+  lat: 55.7584,
+  lng: 37.6046,
+};
+const posterNearbyExtra = [
+  { zone: "food", name: "Кофейня", go: "/place/poster-cafe", logo: "surf", lat: 55.7604, lng: 37.6092, cash: "Кэшбэк 7%" },
+  { zone: "fun", name: "Карусель", go: "/place/poster-fun", logo: "carousel", ext: "svg", lat: 55.7564, lng: 37.6098, cash: "Кэшбэк 5%" },
+];
+
 let realMap = null;
 
 function districtMap() {
@@ -665,14 +681,43 @@ function touchSwitch() {
   </div>`;
 }
 
+function metersBetween(a, b) {
+  const lat = (a.lat - b.lat) * 111320;
+  const lng = (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(lat, lng);
+}
+
+const posterSpot = {
+  "/store/perekrestok": { lat: 55.7568, lng: 37.6004 },
+  "/store/vkusvill": { lat: 55.7598, lng: 37.5986 },
+  "/store/magnit2": { lat: 55.7622, lng: 37.6006 },
+  "/store/pyaterochka": { lat: 55.7642, lng: 37.6022 },
+  "/place/dodo": { lat: 55.7628, lng: 37.6062 },
+  "/place/poster-cafe": { lat: 55.7602, lng: 37.6074 },
+  "/place/poster-fun": { lat: 55.7556, lng: 37.6076 },
+};
+
+function posterPins(zone) {
+  const nearby = [
+    ...geoPins.filter((pin) => pin.go !== posterEvent.go && metersBetween(pin, posterEvent) <= 1100),
+    ...posterNearbyExtra,
+  ].map((pin) => ({ ...pin, ...(posterSpot[pin.go] || {}) }));
+  return nearby.filter((pin) => zone === "all" || pin.zone === zone);
+}
+
+function isPosterRoute(parts = route().parts) {
+  return parts[0] === "poster" || (parts[0] === "scenario" && parts[1] === "poster");
+}
+
 function geoPinHtml(pin, compact = false, via = false) {
   const count = pin.store ? countOf(pin.store) : 0;
   const sub = pin.store ? `${count} ${goodsWord(count)}` : pin.cash;
   const subClass = pin.store ? "is-goods" : "";
-  return `<button type="button" class="ov-geo-pin tap${compact ? " is-compact" : ""}${via ? " is-via" : ""}" data-go="${pin.go}" aria-label="${pin.name}, ${sub}"><img src="assets/logos/${pin.logo}.png" alt="" draggable="false"><span><b>${pin.name}</b><small class="${subClass}">${sub}</small></span></button>`;
+  const ext = pin.ext || "png";
+  return `<button type="button" class="ov-geo-pin tap${compact ? " is-compact" : ""}${via ? " is-via" : ""}" data-go="${pin.go}" aria-label="${pin.name}, ${sub}"><img src="assets/logos/${pin.logo}.${ext}" alt="" draggable="false"><span><b>${pin.name}</b><small class="${subClass}">${sub}</small></span></button>`;
 }
 
-function realMapShell(active, routeMode = false) {
+function realMapShell(active, routeMode = false, posterMode = false) {
   const filters = [
     { id: "all", title: "Все" },
     { id: "grocery", title: "Продукты" },
@@ -686,8 +731,9 @@ function realMapShell(active, routeMode = false) {
   const routeUi = routeMode ? `
     <div class="ov-route-status">${startLabel()} → Дом</div>
     <div class="ov-route-picks" role="tablist" aria-label="Маршруты домой">${routes.map((item, index) => `<button type="button" class="ov-route-pick tap${index === pick ? " is-on" : ""}" data-act="route-pick" data-index="${index}">${item.title}</button>`).join("")}</div>` : "";
-  return `<div class="ov-realmap-shell${routeMode ? " is-route" : ""}">
-    <div id="realmap" class="ov-realmap" data-zone="${active}" data-route="${routeMode ? "1" : "0"}"></div>
+  const posterUi = posterMode ? `<div class="ov-route-status">${posterEvent.ticket} · места рядом</div>` : "";
+  return `<div class="ov-realmap-shell${routeMode ? " is-route" : ""}${posterMode ? " is-poster" : ""}">
+    <div id="realmap" class="ov-realmap" data-zone="${active}" data-route="${routeMode ? "1" : "0"}" data-poster="${posterMode ? "1" : "0"}"></div>
     <div class="ov-map-filters" role="tablist" aria-label="Категория на карте">${chips}</div>
     <div class="ov-map-tools">
       <button type="button" class="tap" data-act="map-zoom" data-dir="1" aria-label="Приблизить">+</button>
@@ -695,6 +741,7 @@ function realMapShell(active, routeMode = false) {
       <button type="button" class="tap ov-map-locate" data-act="map-locate" aria-label="Моё местоположение"></button>
     </div>
     ${routeUi}
+    ${posterUi}
     <button type="button" class="ov-map-addr tap" data-act="map-addr">Уточнить адрес</button>
   </div>`;
 }
@@ -708,15 +755,16 @@ function mountRealMap() {
   if (!el || !window.L) return;
   const zone = el.dataset.zone || "all";
   const routeMode = el.dataset.route === "1";
-  const pins = geoPins.filter((pin) => zone === "all" || pin.zone === zone);
+  const posterMode = el.dataset.poster === "1";
+  const pins = posterMode ? posterPins(zone) : geoPins.filter((pin) => zone === "all" || pin.zone === zone);
   const routes = routeMode ? buildRoutes(zone) : [];
   const viaIds = new Set(routes.map((item) => item.pin && item.pin.go).filter(Boolean));
-  realMap = L.map(el, { zoomControl: false, attributionControl: true }).setView(geoUser, 15);
+  realMap = L.map(el, { zoomControl: false, attributionControl: true }).setView(posterMode ? [posterEvent.lat, posterEvent.lng] : geoUser, 15);
   L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     maxZoom: 18,
   }).addTo(realMap);
-  if (!routeMode) {
+  if (!routeMode && !posterMode) {
     L.circleMarker(geoUser, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f80ed", fillOpacity: 1 }).addTo(realMap);
   }
   const pinMarkers = pins.map((pin) => {
@@ -724,9 +772,9 @@ function mountRealMap() {
       ? pinIcon(pin, true, viaIds.has(pin.go), "right")
       : L.divIcon({
         className: "ov-geo-wrap",
-        html: geoPinHtml(pin),
-        iconSize: [156, 48],
-        iconAnchor: [20, 48],
+        html: geoPinHtml(pin, posterMode),
+        iconSize: posterMode ? [132, 40] : [156, 48],
+        iconAnchor: posterMode ? [16, 40] : [20, 48],
       });
     return L.marker([pin.lat, pin.lng], { icon, keyboard: false }).addTo(realMap);
   });
@@ -754,6 +802,23 @@ function mountRealMap() {
     const token = ++routeDrawToken;
     const map = realMap;
     drawStreetRoutes(map, routes, pick, token, pins, pinMarkers, viaIds);
+  } else if (posterMode) {
+    const eventIcon = L.divIcon({
+      className: "ov-route-wrap",
+      html: `<button type="button" class="ov-route-mark is-event tap" data-go="${posterEvent.go}">${posterEvent.ticket}</button>`,
+      iconSize: [124, 28],
+      iconAnchor: [62, 32],
+    });
+    L.marker([posterEvent.lat, posterEvent.lng], { icon: eventIcon, keyboard: false, zIndexOffset: 1200 }).addTo(realMap);
+    const bounds = L.latLngBounds([
+      [posterEvent.lat, posterEvent.lng],
+      ...pins.map((pin) => [pin.lat, pin.lng]),
+    ]);
+    realMap.fitBounds(bounds, {
+      paddingTopLeft: [36, 108],
+      paddingBottomRight: [78, 88],
+      maxZoom: 15,
+    });
   } else if (pins.length) {
     const bounds = L.latLngBounds([geoUser, ...pins.map((pin) => [pin.lat, pin.lng])]);
     realMap.fitBounds(bounds.pad(0.42), { maxZoom: 15 });
@@ -830,7 +895,7 @@ function offlineFeed() {
   const actions = [
     ["/zone/grocery", "food", "#fff1e5", "Я в магазине"],
     ["/route/home", "location", "#e7f0ff", "Еду домой"],
-    ["/scenario/poster", "gift", "#f3e8ff", "У афиши"],
+    ["/poster", "gift", "#f3e8ff", "У афиши"],
     ["/scenario/event", "edit", "#eef1f6", "Событие"],
   ];
   return `
@@ -886,7 +951,7 @@ function pinnedBlock() {
   const actions = state.pinActions ? `<div class="nav-actions" style="margin:0 auto">
     <button type="button" class="tap nav-action" data-go="/scenario/instore"><span class="nav-action-icon">${ico("food", 28)}</span><span class="nav-action-label">В магазине</span></button>
     <button type="button" class="tap nav-action" data-go="/scenario/home"><span class="nav-action-icon">${ico("location", 28)}</span><span class="nav-action-label">Домой</span></button>
-    <button type="button" class="tap nav-action" data-go="/scenario/poster"><span class="nav-action-icon">${ico("gift", 28)}</span><span class="nav-action-label">Афиша</span></button>
+    <button type="button" class="tap nav-action" data-go="/poster"><span class="nav-action-icon">${ico("gift", 28)}</span><span class="nav-action-label">Афиша</span></button>
     <button type="button" class="tap nav-action" data-go="/scenario/event"><span class="nav-action-icon">${ico("edit", 28)}</span><span class="nav-action-label">Событие</span></button>
   </div>` : "";
   return shelf + actions;
@@ -935,6 +1000,16 @@ function subView(parts) {
       <div class="appbar-right"></div>
     </div></header>`;
     stage.innerHTML = page(realMapShell(active, true), "is-map is-realmap");
+    return;
+  }
+  if (a === "poster" || (a === "scenario" && b === "poster")) {
+    const active = ["all", "grocery", "food", "health", "fun"].includes(state.posterZone) ? state.posterZone : "all";
+    bar.innerHTML = `<header class="appbar is-solid is-pick"><div class="appbar-controls">
+      <div class="appbar-left"><button type="button" class="tap appbar-btn glass" aria-label="Назад" data-kind="back"><span class="ico is-inline" style="height:24px;width:24px"><img src="assets/inline/10.svg" alt="" draggable="false"></span></button><span class="ov-kicker">У афиши</span></div>
+      <div class="appbar-center"></div>
+      <div class="appbar-right"></div>
+    </div></header>`;
+    stage.innerHTML = page(realMapShell(active, false, true), "is-map is-realmap");
     return;
   }
   if (a === "store") {
@@ -1035,15 +1110,6 @@ function subView(parts) {
       `);
       return;
     }
-    if (id === "poster") {
-      showSub("Рядом с афишей", `
-        <div class="ov-block"><h2 class="card-title">Сегодня рядом</h2><p class="card-subtitle" style="margin-top:8px">События, до которых есть кэшбэк, и место сразу после.</p></div>
-        <button type="button" class="cell tap" data-go="/place/route-karo"><span class="cell-text"><span class="cell-title">Каро · 20:10</span><span class="cell-sub">Кэшбэк 5% на билет · 1,1 км</span></span>${chev()}</button>
-        <button type="button" class="cell tap" data-go="/place/route-vv">${logo("vkusvill")}<span class="cell-text"><span class="cell-title">ВкусВилл после сеанса</span><span class="cell-sub">7% · 900 м по пути</span></span>${chev()}</button>
-        <div class="ov-pad"><button type="button" class="tap btn btn-l btn-primary" data-go="/zone/fun">Показать на карте</button></div>
-      `);
-      return;
-    }
     showSub("Событие", `
       <div class="ov-block"><h2 class="card-title">Когда и куда</h2><p class="card-subtitle" style="margin-top:8px">Запомним точку и напомним. Карта кэшбэка откроется к этому времени.</p></div>
       <div class="ov-field">Когда</div>${chips(whens, "when")}
@@ -1113,7 +1179,7 @@ function paint(opts = {}) {
     if (next) next.scrollTop = y;
   }
   if (!opts.keep && parts[0] === "search") stage.querySelector(".ov-search")?.focus();
-  if (parts[0] === "zone" || parts[0] === "route") mountRealMap();
+  if (parts[0] === "zone" || parts[0] === "route" || isPosterRoute(parts)) mountRealMap();
   else if (realMap) {
     realMap.remove();
     realMap = null;
@@ -1200,7 +1266,8 @@ function onClick(e) {
     }
     if (act === "map-locate" && realMap) {
       const start = route().parts[0] === "route" ? routeStart() : null;
-      realMap.setView(start ? [start.lat, start.lng] : geoUser, 15);
+      const focus = start || (isPosterRoute() ? posterEvent : null);
+      realMap.setView(focus ? [focus.lat, focus.lng] : geoUser, 15);
       return;
     }
     if (act === "route-touch") {
@@ -1230,6 +1297,12 @@ function onClick(e) {
       if (route().parts[0] === "route") {
         state.routeZone = actEl.dataset.zone;
         state.routePick = 0;
+        persist();
+        paint();
+        return;
+      }
+      if (isPosterRoute()) {
+        state.posterZone = actEl.dataset.zone;
         persist();
         paint();
         return;
