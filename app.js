@@ -661,15 +661,15 @@ function offlineFeed() {
       </div>`;
     }).join("")}</div>
     </section>
-    <div class="ov-head">
-      <div class="card-header" style="padding-left:4px;padding-right:4px">
+    <section class="card ov-places">
+      <div class="card-header">
         <div class="card-header-text"><h2 class="card-title">Места с выгодой</h2><p class="card-subtitle">От дома, работы и по пути</p></div>
       </div>
-    </div>
-    <div class="hscroll">${places.map((p) => `<button type="button" class="ov-place tap" data-go="/place/${p.id}">
-      <span class="ov-place-top">${p.store ? logo(p.store) : `<span class="ov-iconbtn">${ico("location", 20)}</span>`}<span><b>${p.name}</b><small>${p.sub}</small></span></span>
-      <span class="ov-dist">${p.meta}</span>
-    </button>`).join("")}</div>`;
+      <div class="hscroll">${places.map((p) => `<button type="button" class="ov-place tap" data-go="/place/${p.id}">
+        <span class="ov-place-top">${p.store ? logo(p.store) : `<span class="ov-iconbtn">${ico("location", 20)}</span>`}<span><b>${p.name}</b><small>${p.sub}</small></span></span>
+        <span class="ov-dist">${p.meta}</span>
+      </button>`).join("")}</div>
+    </section>`;
 }
 
 function pinnedBlock() {

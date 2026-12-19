@@ -874,7 +874,8 @@
   display: block;
 }
 
-.ov-shops .hscroll > .ov-store {
+.ov-shops .hscroll > .ov-store,
+.ov-places .hscroll > .ov-place {
   background: #f6f7f8;
   box-shadow: none;
 }
